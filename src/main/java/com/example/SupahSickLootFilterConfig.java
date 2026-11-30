@@ -3,6 +3,8 @@ package com.example;
 import net.runelite.client.config.Config;
 import net.runelite.client.config.ConfigGroup;
 import net.runelite.client.config.ConfigItem;
+import net.runelite.client.config.Range;
+import net.runelite.client.config.Units;
 
 @ConfigGroup(SupahSickLootFilterConfig.CONFIG_GROUP)
 public interface SupahSickLootFilterConfig extends Config
@@ -18,5 +20,18 @@ public interface SupahSickLootFilterConfig extends Config
 	default boolean enabled()
 	{
 		return true;
+	}
+
+	@Range(max = 30)
+	@Units(Units.PIXELS)
+	@ConfigItem(
+		keyName = "stackSpacing",
+		name = "Stack spacing",
+		description = "Extra vertical space between labels when several items share a tile",
+		position = 1
+	)
+	default int stackSpacing()
+	{
+		return 1;
 	}
 }

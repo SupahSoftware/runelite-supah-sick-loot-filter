@@ -67,7 +67,8 @@ public class SupahSickLootFilterOverlay extends Overlay
 					continue;
 				}
 
-				int offset = 0;
+				int fontHeight = graphics.getFontMetrics().getHeight();
+				int stackIndex = 0;
 				for (TileItem item : items)
 				{
 					String name = itemManager.getItemComposition(item.getId()).getName();
@@ -90,17 +91,19 @@ public class SupahSickLootFilterOverlay extends Overlay
 						color = matchedRule.getColor();
 					}
 
+					String displayText = quantity > 1 ? name + " (" + quantity + ")" : name;
 					LocalPoint localPoint = tile.getLocalLocation();
 					int height = tile.getItemLayer() != null ? tile.getItemLayer().getHeight() : 0;
-					Point textPoint = Perspective.getCanvasTextLocation(client, graphics, localPoint, name, height + 20 + offset);
-					if (textPoint == null)
+					Point basePoint = Perspective.getCanvasTextLocation(client, graphics, localPoint, displayText, height + 20);
+					if (basePoint == null)
 					{
 						continue;
 					}
 
-					String displayText = quantity > 1 ? name + " (" + quantity + ")" : name;
+					int yOffset = LabelLayout.stackOffset(stackIndex, fontHeight, config.stackSpacing());
+					Point textPoint = new Point(basePoint.getX(), basePoint.getY() - yOffset);
 					renderText(graphics, textPoint, displayText, color);
-					offset += 15;
+					stackIndex++;
 				}
 			}
 		}
