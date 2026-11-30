@@ -12,9 +12,10 @@ public interface SupahSickLootFilterConfig extends Config
 	String CONFIG_GROUP = "supahsicklootfilter";
 	String RULES_KEY = "filterRules";
 	String STYLES_KEY = "labelStyles";
+	String ENABLED_KEY = "enabled";
 
 	@ConfigItem(
-		keyName = "enabled",
+		keyName = ENABLED_KEY,
 		name = "Enable Filter",
 		description = "Enable the Supah Sick Loot Filter"
 	)

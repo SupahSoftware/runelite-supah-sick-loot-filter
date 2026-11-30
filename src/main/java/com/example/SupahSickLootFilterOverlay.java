@@ -9,19 +9,19 @@ import java.util.List;
 import javax.inject.Inject;
 import lombok.Setter;
 import net.runelite.api.Client;
+import net.runelite.api.Constants;
 import net.runelite.api.Perspective;
 import net.runelite.api.Point;
-import net.runelite.api.Scene;
 import net.runelite.api.Tile;
 import net.runelite.api.TileItem;
-import net.runelite.api.coords.LocalPoint;
 import net.runelite.client.ui.overlay.Overlay;
 import net.runelite.client.ui.overlay.OverlayLayer;
 import net.runelite.client.ui.overlay.OverlayPosition;
 
-public class SupahSickLootFilterOverlay extends Overlay
+class SupahSickLootFilterOverlay extends Overlay
 {
-	private static final int SCENE_SIZE = 104;
+	/** How far above the tile (in local height units) the first label sits. */
+	private static final int LABEL_HEIGHT_OFFSET = 20;
 
 	private final Client client;
 	private final SupahSickLootFilterConfig config;
@@ -36,7 +36,7 @@ public class SupahSickLootFilterOverlay extends Overlay
 	private volatile List<EditHitbox> editHitboxes = Collections.emptyList();
 
 	@Inject
-	public SupahSickLootFilterOverlay(Client client, SupahSickLootFilterConfig config,
+	SupahSickLootFilterOverlay(Client client, SupahSickLootFilterConfig config,
 		FilterRuleService filterRuleService, GroundItemLookup groundItemLookup)
 	{
 		this.client = client;
@@ -50,7 +50,7 @@ public class SupahSickLootFilterOverlay extends Overlay
 	/**
 	 * The [edit] box under a canvas point, if one was drawn there last frame.
 	 */
-	public EditHitbox findEditHitbox(java.awt.Point point)
+	EditHitbox findEditHitbox(java.awt.Point point)
 	{
 		if (!altHeld)
 		{
@@ -69,81 +69,70 @@ public class SupahSickLootFilterOverlay extends Overlay
 	@Override
 	public Dimension render(Graphics2D graphics)
 	{
-		if (!config.enabled())
+		boolean editMode = altHeld;
+		List<EditHitbox> hitboxes = new ArrayList<>();
+
+		if (config.enabled())
 		{
-			editHitboxes = Collections.emptyList();
-			return null;
-		}
-
-		boolean showAll = altHeld;
-		List<EditHitbox> hitboxes = showAll ? new ArrayList<>() : Collections.emptyList();
-
-		Scene scene = client.getScene();
-		Tile[][][] tiles = scene.getTiles();
-		int plane = client.getPlane();
-		int fontHeight = graphics.getFontMetrics().getHeight();
-
-		for (int x = 0; x < SCENE_SIZE; x++)
-		{
-			for (int y = 0; y < SCENE_SIZE; y++)
+			Tile[][] tiles = client.getScene().getTiles()[client.getPlane()];
+			for (int x = 0; x < Constants.SCENE_SIZE; x++)
 			{
-				Tile tile = tiles[plane][x][y];
-				if (tile == null)
+				for (int y = 0; y < Constants.SCENE_SIZE; y++)
 				{
-					continue;
-				}
-
-				List<TileItem> items = tile.getGroundItems();
-				if (items == null || items.isEmpty())
-				{
-					continue;
-				}
-
-				int stackIndex = 0;
-				for (TileItem tileItem : items)
-				{
-					GroundItem item = groundItemLookup.lookup(tileItem.getId(), tileItem.getQuantity());
-					if (item == null)
+					Tile tile = tiles[x][y];
+					if (tile != null && tile.getGroundItems() != null)
 					{
-						continue;
+						renderTile(graphics, tile, editMode, hitboxes);
 					}
-
-					ItemFilterRule matchedRule = filterRuleService.findMatchingRule(item);
-					boolean hidden = matchedRule != null && matchedRule.getAction() == ItemFilterRule.Action.HIDE;
-					if (hidden && !showAll)
-					{
-						continue;
-					}
-
-					LabelStyle style = hidden ? LabelStyle.HIDDEN : filterRuleService.styleFor(matchedRule);
-					String name = item.getName();
-					int quantity = item.getQuantity();
-					String displayText = quantity > 1 ? name + " (" + quantity + ")" : name;
-
-					LocalPoint localPoint = tile.getLocalLocation();
-					int height = tile.getItemLayer() != null ? tile.getItemLayer().getHeight() : 0;
-					Point basePoint = Perspective.getCanvasTextLocation(client, graphics, localPoint, displayText, height + 20);
-					if (basePoint == null)
-					{
-						continue;
-					}
-
-					int textX = basePoint.getX();
-					int textY = basePoint.getY() - LabelLayout.stackOffset(stackIndex, fontHeight, config.stackSpacing());
-					Rectangle labelBox = LabelRenderer.drawLabel(graphics, textX, textY, displayText, style);
-
-					if (showAll)
-					{
-						Rectangle editBox = LabelRenderer.drawEditBox(graphics, labelBox, textY);
-						hitboxes.add(new EditHitbox(editBox, name, matchedRule));
-					}
-
-					stackIndex++;
 				}
 			}
 		}
 
 		editHitboxes = hitboxes;
 		return null;
+	}
+
+	/**
+	 * Draws one tile's labels stacked upwards. In edit mode (Alt held) hidden items are drawn
+	 * too and each label gets an [edit] box, recorded in hitboxes.
+	 */
+	private void renderTile(Graphics2D graphics, Tile tile, boolean editMode, List<EditHitbox> hitboxes)
+	{
+		int fontHeight = graphics.getFontMetrics().getHeight();
+		int zOffset = (tile.getItemLayer() != null ? tile.getItemLayer().getHeight() : 0) + LABEL_HEIGHT_OFFSET;
+		int stackIndex = 0;
+
+		for (TileItem tileItem : tile.getGroundItems())
+		{
+			GroundItem item = groundItemLookup.lookup(tileItem.getId(), tileItem.getQuantity());
+			if (item == null)
+			{
+				continue;
+			}
+
+			ItemFilterRule rule = filterRuleService.findMatchingRule(item);
+			boolean hidden = rule != null && rule.getAction() == ItemFilterRule.Action.HIDE;
+			if (hidden && !editMode)
+			{
+				continue;
+			}
+
+			String text = item.getLabelText();
+			Point base = Perspective.getCanvasTextLocation(client, graphics, tile.getLocalLocation(), text, zOffset);
+			if (base == null)
+			{
+				continue;
+			}
+
+			int textY = base.getY() - LabelLayout.stackOffset(stackIndex++, fontHeight, config.stackSpacing());
+			LabelStyle style = hidden ? LabelStyle.HIDDEN : filterRuleService.styleFor(rule);
+			Rectangle labelBox = LabelRenderer.drawLabel(graphics, base.getX(), textY, text, style);
+
+			if (editMode)
+			{
+				Rectangle editBox = LabelRenderer.drawEditBox(graphics, labelBox, textY);
+				hitboxes.add(new EditHitbox(editBox, item.getName(), rule));
+			}
+		}
 	}
 }

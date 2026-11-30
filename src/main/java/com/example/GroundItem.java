@@ -19,4 +19,12 @@ public class GroundItem
 	{
 		return unitPrice * quantity;
 	}
+
+	/**
+	 * What the ground label says, e.g. "Coins (500)". Single items show just the name.
+	 */
+	public String getLabelText()
+	{
+		return quantity > 1 ? name + " (" + quantity + ")" : name;
+	}
 }

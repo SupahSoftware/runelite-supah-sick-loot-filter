@@ -1,5 +1,6 @@
 package com.example;
 
+import static org.junit.Assert.assertEquals;
 import static org.junit.Assert.assertFalse;
 import static org.junit.Assert.assertNull;
 import static org.junit.Assert.assertSame;
@@ -190,6 +191,13 @@ public class RuleMatcherTest
 		r.setCombatLevel(50);
 		assertTrue(RuleMatcher.matches(r, new GroundItem("Coins", 10, 1, 30)));
 		assertFalse(RuleMatcher.matches(r, new GroundItem("Coins", 10, 1, 90)));
+	}
+
+	@Test
+	public void labelTextShowsQuantityOnlyForStacks()
+	{
+		assertEquals("Bones", new GroundItem("Bones", 1, 0, 0).getLabelText());
+		assertEquals("Coins (500)", new GroundItem("Coins", 500, 1, 0).getLabelText());
 	}
 
 	@Test
