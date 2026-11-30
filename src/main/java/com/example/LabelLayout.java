@@ -42,4 +42,19 @@ public final class LabelLayout
 			textWidth + BOX_PADDING * 2,
 			lineHeight(fontHeight));
 	}
+
+	/** Horizontal gap between a label's box and its [edit] box. */
+	public static final int EDIT_GAP = 3;
+
+	/**
+	 * The [edit] box sits just right of the label box, same height.
+	 */
+	public static Rectangle editBoxBounds(Rectangle labelBox, int editTextWidth)
+	{
+		return new Rectangle(
+			labelBox.x + labelBox.width + EDIT_GAP,
+			labelBox.y,
+			editTextWidth + BOX_PADDING * 2,
+			labelBox.height);
+	}
 }

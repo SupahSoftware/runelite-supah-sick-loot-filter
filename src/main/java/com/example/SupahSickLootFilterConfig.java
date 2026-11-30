@@ -11,6 +11,7 @@ public interface SupahSickLootFilterConfig extends Config
 {
 	String CONFIG_GROUP = "supahsicklootfilter";
 	String RULES_KEY = "filterRules";
+	String STYLES_KEY = "labelStyles";
 
 	@ConfigItem(
 		keyName = "enabled",

@@ -2,18 +2,24 @@ package com.example;
 
 import com.google.gson.annotations.SerializedName;
 import java.awt.Color;
-import lombok.AllArgsConstructor;
 import lombok.Data;
 import lombok.NoArgsConstructor;
 
 @Data
 @NoArgsConstructor
-@AllArgsConstructor
-public class ItemFilterRule
+public class ItemFilterRule implements StyleSource
 {
+	private RuleType type = RuleType.ITEM_NAME;
+
+	// ITEM_NAME rules: name pattern plus stack quantity condition
 	private String itemName = "";
 	private Comparator comparator = Comparator.GREATER_THAN;
 	private int quantity = 1;
+
+	// GE_VALUE rules: whole stack value (GE price x quantity) condition
+	private Comparator geComparator = Comparator.GREATER_THAN;
+	private long geValue = 0;
+
 	private Action action = Action.SHOW;
 	private int colorR = 255;
 	private int colorG = 255;
@@ -23,7 +29,11 @@ public class ItemFilterRule
 	private Comparator levelComparator = Comparator.GREATER_THAN;
 	private int combatLevel = 0;
 
-	// Label styling, only used by SHOW rules. Colors are packed RGB (ARGB for background).
+	// Id of a predefined LabelStylePreset. Null (or an id that no longer exists) means the
+	// rule's own custom styling below is used.
+	private String styleId = null;
+
+	// Custom label styling, only used by SHOW rules. Colors are packed RGB (ARGB for background).
 	private boolean gradient = false;
 	private int gradientRgb = 0xFF8000;
 	private boolean border = false;
@@ -74,6 +84,25 @@ public class ItemFilterRule
 		public String toString()
 		{
 			return symbol;
+		}
+	}
+
+	public enum RuleType
+	{
+		ITEM_NAME("Item name"),
+		GE_VALUE("GE value");
+
+		private final String label;
+
+		RuleType(String label)
+		{
+			this.label = label;
+		}
+
+		@Override
+		public String toString()
+		{
+			return label;
 		}
 	}
 

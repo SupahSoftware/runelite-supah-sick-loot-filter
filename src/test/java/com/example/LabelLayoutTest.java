@@ -38,6 +38,17 @@ public class LabelLayoutTest
 	}
 
 	@Test
+	public void editBoxSitsRightOfLabelWithSameHeight()
+	{
+		Rectangle label = new Rectangle(10, 20, 50, 17);
+		Rectangle edit = LabelLayout.editBoxBounds(label, 24);
+		assertEquals(60 + LabelLayout.EDIT_GAP, edit.x);
+		assertEquals(20, edit.y);
+		assertEquals(17, edit.height);
+		assertEquals(24 + 2 * LabelLayout.BOX_PADDING, edit.width);
+	}
+
+	@Test
 	public void negativeSpacingIsTreatedAsZero()
 	{
 		assertEquals(LabelLayout.stackOffset(2, 12, 0), LabelLayout.stackOffset(2, 12, -4));

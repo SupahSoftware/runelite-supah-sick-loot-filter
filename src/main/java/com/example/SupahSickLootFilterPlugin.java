@@ -1,13 +1,15 @@
 package com.example;
 
-import com.google.gson.Gson;
 import com.google.inject.Provides;
 import java.awt.Color;
 import java.awt.Graphics2D;
+import java.awt.event.KeyEvent;
+import java.awt.event.MouseEvent;
 import java.awt.image.BufferedImage;
 import java.util.ArrayList;
 import java.util.List;
 import javax.inject.Inject;
+import javax.swing.SwingUtilities;
 import lombok.extern.slf4j.Slf4j;
 import net.runelite.api.Client;
 import net.runelite.api.MenuAction;
@@ -15,11 +17,16 @@ import net.runelite.api.MenuEntry;
 import net.runelite.api.Scene;
 import net.runelite.api.Tile;
 import net.runelite.api.TileItem;
+import net.runelite.api.events.FocusChanged;
 import net.runelite.api.events.MenuEntryAdded;
 import net.runelite.client.config.ConfigManager;
 import net.runelite.client.eventbus.Subscribe;
 import net.runelite.client.events.ConfigChanged;
-import net.runelite.client.game.ItemManager;
+import net.runelite.client.events.ProfileChanged;
+import net.runelite.client.input.KeyListener;
+import net.runelite.client.input.KeyManager;
+import net.runelite.client.input.MouseAdapter;
+import net.runelite.client.input.MouseManager;
 import net.runelite.client.plugins.Plugin;
 import net.runelite.client.plugins.PluginDescriptor;
 import net.runelite.client.plugins.PluginManager;
@@ -57,13 +64,16 @@ public class SupahSickLootFilterPlugin extends Plugin
 	private ClientToolbar clientToolbar;
 
 	@Inject
-	private ItemManager itemManager;
+	private KeyManager keyManager;
+
+	@Inject
+	private MouseManager mouseManager;
+
+	@Inject
+	private GroundItemLookup groundItemLookup;
 
 	@Inject
 	private FilterRuleService filterRuleService;
-
-	@Inject
-	private Gson gson;
 
 	private NavigationButton navButton;
 	private SupahSickLootFilterPanel panel;
@@ -74,7 +84,8 @@ public class SupahSickLootFilterPlugin extends Plugin
 	{
 		log.debug("Supah Sick Loot Filter started!");
 
-		panel = new SupahSickLootFilterPanel(configManager, gson);
+		filterRuleService.load();
+		panel = new SupahSickLootFilterPanel(filterRuleService);
 
 		final BufferedImage icon = createIcon();
 		navButton = NavigationButton.builder()
@@ -86,6 +97,8 @@ public class SupahSickLootFilterPlugin extends Plugin
 
 		clientToolbar.addNavigation(navButton);
 		overlayManager.add(overlay);
+		keyManager.registerKeyListener(altListener);
+		mouseManager.registerMouseListener(editClickListener);
 
 		if (config.enabled())
 		{
@@ -99,6 +112,9 @@ public class SupahSickLootFilterPlugin extends Plugin
 		log.debug("Supah Sick Loot Filter stopped!");
 		clientToolbar.removeNavigation(navButton);
 		overlayManager.remove(overlay);
+		keyManager.unregisterKeyListener(altListener);
+		mouseManager.unregisterMouseListener(editClickListener);
+		overlay.setAltHeld(false);
 		enableGroundItems();
 	}
 
@@ -143,18 +159,14 @@ public class SupahSickLootFilterPlugin extends Plugin
 
 		MenuEntry menuEntry = event.getMenuEntry();
 		int itemId = menuEntry.getIdentifier();
-		String itemName = itemManager.getItemComposition(itemId).getName();
-		if (itemName == null)
+		int quantity = getGroundItemQuantity(itemId, event.getActionParam0(), event.getActionParam1());
+		GroundItem item = groundItemLookup.lookup(itemId, quantity);
+		if (item == null)
 		{
 			return;
 		}
 
-		int sceneX = event.getActionParam0();
-		int sceneY = event.getActionParam1();
-		int quantity = getGroundItemQuantity(itemId, sceneX, sceneY);
-
-		int combatLevel = client.getLocalPlayer() != null ? client.getLocalPlayer().getCombatLevel() : 0;
-		ItemFilterRule matched = filterRuleService.findMatchingRule(itemName, quantity, combatLevel);
+		ItemFilterRule matched = filterRuleService.findMatchingRule(item);
 		if (matched == null)
 		{
 			return;
@@ -167,9 +179,108 @@ public class SupahSickLootFilterPlugin extends Plugin
 		else if (matched.getAction() == ItemFilterRule.Action.SHOW)
 		{
 			String cleanTarget = Text.removeTags(menuEntry.getTarget());
-			menuEntry.setTarget(ColorUtil.wrapWithColorTag(cleanTarget, matched.getColor()));
+			Color color = filterRuleService.styleFor(matched).getTextColor();
+			menuEntry.setTarget(ColorUtil.wrapWithColorTag(cleanTarget, color));
 		}
 	}
+
+	@Subscribe
+	public void onFocusChanged(FocusChanged event)
+	{
+		if (!event.isFocused())
+		{
+			overlay.setAltHeld(false);
+		}
+	}
+
+	@Subscribe
+	public void onProfileChanged(ProfileChanged event)
+	{
+		filterRuleService.load();
+		SwingUtilities.invokeLater(panel::reload);
+	}
+
+	private final KeyListener altListener = new KeyListener()
+	{
+		@Override
+		public void keyTyped(KeyEvent e)
+		{
+		}
+
+		@Override
+		public void keyPressed(KeyEvent e)
+		{
+			if (e.getKeyCode() == KeyEvent.VK_ALT)
+			{
+				overlay.setAltHeld(true);
+			}
+		}
+
+		@Override
+		public void keyReleased(KeyEvent e)
+		{
+			if (e.getKeyCode() == KeyEvent.VK_ALT)
+			{
+				overlay.setAltHeld(false);
+			}
+		}
+	};
+
+	private final MouseAdapter editClickListener = new MouseAdapter()
+	{
+		// Set when a press landed on an [edit] box, so its release and click are swallowed too.
+		// A click event only follows if the mouse didn't move, so the release hands off to it.
+		private boolean swallowing;
+		private boolean swallowClick;
+
+		@Override
+		public MouseEvent mousePressed(MouseEvent e)
+		{
+			swallowClick = false;
+			if (!config.enabled() || !SwingUtilities.isLeftMouseButton(e))
+			{
+				return e;
+			}
+
+			EditHitbox hitbox = overlay.findEditHitbox(e.getPoint());
+			if (hitbox == null)
+			{
+				return e;
+			}
+
+			swallowing = true;
+			e.consume();
+			SwingUtilities.invokeLater(() ->
+			{
+				clientToolbar.openPanel(navButton);
+				panel.editRuleFor(hitbox.getRule(), hitbox.getItemName());
+			});
+			return e;
+		}
+
+		@Override
+		public MouseEvent mouseReleased(MouseEvent e)
+		{
+			if (swallowing)
+			{
+				swallowing = false;
+				swallowClick = true;
+				e.consume();
+			}
+			return e;
+		}
+
+		@Override
+		public MouseEvent mouseClicked(MouseEvent e)
+		{
+			if (swallowClick)
+			{
+				swallowClick = false;
+				e.consume();
+			}
+			return e;
+		}
+	};
 
 	private int getGroundItemQuantity(int itemId, int sceneX, int sceneY)
 	{

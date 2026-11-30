@@ -12,13 +12,13 @@ public final class RuleMatcher
 	}
 
 	/**
-	 * Returns the first rule that matches the item, or null if none do.
+	 * Returns the first rule (in list order, i.e. priority) that matches the item, or null.
 	 */
-	public static ItemFilterRule findMatchingRule(List<ItemFilterRule> rules, String itemName, int quantity, int combatLevel)
+	public static ItemFilterRule findMatchingRule(List<ItemFilterRule> rules, GroundItem item)
 	{
 		for (ItemFilterRule rule : rules)
 		{
-			if (matches(rule, itemName, quantity, combatLevel))
+			if (matches(rule, item))
 			{
 				return rule;
 			}
@@ -26,28 +26,30 @@ public final class RuleMatcher
 		return null;
 	}
 
-	static boolean matches(ItemFilterRule rule, String itemName, int quantity, int combatLevel)
+	static boolean matches(ItemFilterRule rule, GroundItem item)
 	{
-		String pattern = rule.getItemName();
-		if (pattern == null || pattern.isEmpty())
+		boolean conditionMet;
+		if (rule.getType() == ItemFilterRule.RuleType.GE_VALUE)
+		{
+			conditionMet = compare(rule.getGeComparator(), item.getStackValue(), rule.getGeValue());
+		}
+		else
+		{
+			String pattern = rule.getItemName();
+			conditionMet = pattern != null && !pattern.isEmpty()
+				&& nameMatches(item.getName(), pattern)
+				&& compare(rule.getComparator(), item.getQuantity(), rule.getQuantity());
+		}
+
+		if (!conditionMet)
 		{
 			return false;
 		}
 
-		if (!nameMatches(itemName, pattern))
-		{
-			return false;
-		}
-
-		if (!compare(rule.getComparator(), quantity, rule.getQuantity()))
-		{
-			return false;
-		}
-
-		return rule.getCombatLevel() <= 0 || compare(rule.getLevelComparator(), combatLevel, rule.getCombatLevel());
+		return rule.getCombatLevel() <= 0 || compare(rule.getLevelComparator(), item.getCombatLevel(), rule.getCombatLevel());
 	}
 
-	static boolean compare(ItemFilterRule.Comparator comparator, int actual, int threshold)
+	static boolean compare(ItemFilterRule.Comparator comparator, long actual, long threshold)
 	{
 		if (comparator == ItemFilterRule.Comparator.LESS_THAN)
 		{

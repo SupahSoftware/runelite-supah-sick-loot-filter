@@ -8,14 +8,72 @@ import static org.junit.Assert.assertTrue;
 
 import com.google.gson.Gson;
 import java.awt.Color;
+import java.util.Arrays;
+import java.util.Collections;
+import java.util.List;
 import org.junit.Test;
 
 public class LabelStyleTest
 {
+	private static final List<LabelStylePreset> NO_PRESETS = Collections.emptyList();
+
+	@Test
+	public void ruleWithPresetUsesPresetLook()
+	{
+		LabelStylePreset ultraRare = new LabelStylePreset();
+		ultraRare.setName("Ultra rare");
+		ultraRare.setColor(Color.MAGENTA);
+		ultraRare.setBorder(true);
+		ultraRare.setBorderRgb(0xFFD700);
+
+		ItemFilterRule rule = new ItemFilterRule();
+		rule.setColor(Color.RED);
+		rule.setStyleId(ultraRare.getId());
+
+		LabelStyle style = LabelStyle.forRule(rule, Arrays.asList(new LabelStylePreset(), ultraRare));
+		assertEquals(Color.MAGENTA, style.getTextColor());
+		assertEquals(new Color(0xFFD700), style.getBorder());
+	}
+
+	@Test
+	public void missingPresetFallsBackToCustomLook()
+	{
+		ItemFilterRule rule = new ItemFilterRule();
+		rule.setColor(Color.RED);
+		rule.setStyleId("deleted-style-id");
+		assertEquals(Color.RED, LabelStyle.forRule(rule, NO_PRESETS).getTextColor());
+	}
+
+	@Test
+	public void hideRuleIgnoresPreset()
+	{
+		LabelStylePreset preset = new LabelStylePreset();
+		ItemFilterRule rule = new ItemFilterRule();
+		rule.setAction(ItemFilterRule.Action.HIDE);
+		rule.setStyleId(preset.getId());
+		assertSame(LabelStyle.DEFAULT, LabelStyle.forRule(rule, Collections.singletonList(preset)));
+	}
+
+	@Test
+	public void presetsRoundTripThroughJson()
+	{
+		LabelStylePreset preset = new LabelStylePreset();
+		preset.setName("Ultra rare");
+		preset.setGradient(true);
+		Gson gson = new Gson();
+		LabelStylePreset loaded = gson.fromJson(gson.toJson(preset), LabelStylePreset.class);
+		assertEquals(preset, loaded);
+	}
+
+	@Test
+	public void newPresetsGetUniqueIds()
+	{
+		assertFalse(new LabelStylePreset().getId().equals(new LabelStylePreset().getId()));
+	}
 	@Test
 	public void noRuleGivesDefaultWhite()
 	{
-		assertSame(LabelStyle.DEFAULT, LabelStyle.forRule(null));
+		assertSame(LabelStyle.DEFAULT, LabelStyle.forRule(null, NO_PRESETS));
 		assertEquals(Color.WHITE, LabelStyle.DEFAULT.getTextColor());
 	}
 
@@ -25,7 +83,7 @@ public class LabelStyleTest
 		ItemFilterRule rule = new ItemFilterRule();
 		rule.setAction(ItemFilterRule.Action.HIDE);
 		rule.setBorder(true);
-		assertSame(LabelStyle.DEFAULT, LabelStyle.forRule(rule));
+		assertSame(LabelStyle.DEFAULT, LabelStyle.forRule(rule, NO_PRESETS));
 	}
 
 	@Test
@@ -33,7 +91,7 @@ public class LabelStyleTest
 	{
 		ItemFilterRule rule = new ItemFilterRule();
 		rule.setColor(Color.RED);
-		LabelStyle style = LabelStyle.forRule(rule);
+		LabelStyle style = LabelStyle.forRule(rule, NO_PRESETS);
 		assertEquals(Color.RED, style.getTextColor());
 		assertFalse(style.hasGradient());
 		assertNull(style.getBorder());
@@ -51,7 +109,7 @@ public class LabelStyleTest
 		rule.setBackground(true);
 		rule.setBackgroundArgb(0x80112233);
 
-		LabelStyle style = LabelStyle.forRule(rule);
+		LabelStyle style = LabelStyle.forRule(rule, NO_PRESETS);
 		assertTrue(style.hasGradient());
 		assertEquals(new Color(0x00FF00), style.getGradientEnd());
 		assertEquals(new Color(0x0000FF), style.getBorder());

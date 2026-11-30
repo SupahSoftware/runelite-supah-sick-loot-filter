@@ -3,22 +3,29 @@ package com.example;
 import com.google.gson.Gson;
 import com.google.gson.reflect.TypeToken;
 import java.lang.reflect.Type;
-import java.util.ArrayList;
+import java.util.Collections;
 import java.util.List;
+import java.util.concurrent.CopyOnWriteArrayList;
 import javax.inject.Inject;
 import javax.inject.Singleton;
 import net.runelite.client.config.ConfigManager;
 
+/**
+ * The single in-memory copy of the filter rules and label styles, shared by the panel (which
+ * edits them), the overlay and the menu tinting (which read them). Lists are copy-on-write so
+ * the client thread can iterate while the Swing thread edits.
+ */
 @Singleton
 public class FilterRuleService
 {
 	private static final Type RULES_TYPE = new TypeToken<List<ItemFilterRule>>(){}.getType();
+	private static final Type STYLES_TYPE = new TypeToken<List<LabelStylePreset>>(){}.getType();
 
 	private final ConfigManager configManager;
 	private final Gson gson;
 
-	private List<ItemFilterRule> cachedRules = new ArrayList<>();
-	private String lastRulesJson = "";
+	private final List<ItemFilterRule> rules = new CopyOnWriteArrayList<>();
+	private final List<LabelStylePreset> styles = new CopyOnWriteArrayList<>();
 
 	@Inject
 	public FilterRuleService(ConfigManager configManager, Gson gson)
@@ -27,33 +34,73 @@ public class FilterRuleService
 		this.gson = gson;
 	}
 
-	public List<ItemFilterRule> getRules()
+	/**
+	 * (Re)loads everything from config, replacing what's in memory.
+	 */
+	public void load()
 	{
-		String json = configManager.getConfiguration(SupahSickLootFilterConfig.CONFIG_GROUP, SupahSickLootFilterConfig.RULES_KEY);
-		if (json == null)
-		{
-			json = "";
-		}
-
-		if (!json.equals(lastRulesJson))
-		{
-			lastRulesJson = json;
-			if (!json.isEmpty())
-			{
-				List<ItemFilterRule> loaded = gson.fromJson(json, RULES_TYPE);
-				cachedRules = loaded != null ? loaded : new ArrayList<>();
-			}
-			else
-			{
-				cachedRules = new ArrayList<>();
-			}
-		}
-
-		return cachedRules;
+		List<ItemFilterRule> loadedRules = parse(SupahSickLootFilterConfig.RULES_KEY, RULES_TYPE);
+		List<LabelStylePreset> loadedStyles = parse(SupahSickLootFilterConfig.STYLES_KEY, STYLES_TYPE);
+		rules.clear();
+		rules.addAll(loadedRules);
+		styles.clear();
+		styles.addAll(loadedStyles);
 	}
 
-	public ItemFilterRule findMatchingRule(String itemName, int quantity, int combatLevel)
+	public void save()
 	{
-		return RuleMatcher.findMatchingRule(getRules(), itemName, quantity, combatLevel);
+		configManager.setConfiguration(SupahSickLootFilterConfig.CONFIG_GROUP,
+			SupahSickLootFilterConfig.RULES_KEY, gson.toJson(rules, RULES_TYPE));
+		configManager.setConfiguration(SupahSickLootFilterConfig.CONFIG_GROUP,
+			SupahSickLootFilterConfig.STYLES_KEY, gson.toJson(styles, STYLES_TYPE));
+	}
+
+	/**
+	 * The live, priority ordered rule list. Index 0 is checked first.
+	 */
+	public List<ItemFilterRule> getRules()
+	{
+		return rules;
+	}
+
+	public List<LabelStylePreset> getStyles()
+	{
+		return styles;
+	}
+
+	/**
+	 * Deletes a style and points every rule that used it back at its own custom look.
+	 */
+	public void deleteStyle(LabelStylePreset style)
+	{
+		styles.remove(style);
+		for (ItemFilterRule rule : rules)
+		{
+			if (style.getId().equals(rule.getStyleId()))
+			{
+				rule.setStyleId(null);
+			}
+		}
+	}
+
+	public ItemFilterRule findMatchingRule(GroundItem item)
+	{
+		return RuleMatcher.findMatchingRule(rules, item);
+	}
+
+	public LabelStyle styleFor(ItemFilterRule rule)
+	{
+		return LabelStyle.forRule(rule, styles);
+	}
+
+	private <T> List<T> parse(String key, Type type)
+	{
+		String json = configManager.getConfiguration(SupahSickLootFilterConfig.CONFIG_GROUP, key);
+		if (json == null || json.isEmpty())
+		{
+			return Collections.emptyList();
+		}
+		List<T> loaded = gson.fromJson(json, type);
+		return loaded != null ? loaded : Collections.emptyList();
 	}
 }
