@@ -1,7 +1,9 @@
 # Supah Sick Loot Filter
 
-A RuneLite plugin that filters and restyles ground item labels with your own rules. While it's on, it
-switches off the built-in Ground Items plugin, then switches it back on when you disable the filter.
+A RuneLite plugin that filters and restyles ground item labels with your own rules.
+
+**Turn off RuneLite's built-in Ground Items plugin** when you use this one, or every label is drawn twice.
+The sidebar shows a warning while both are on.
 
 ## Rules
 

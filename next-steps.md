@@ -1,12 +1,13 @@
 # Next steps
 
-**Status:** Round 2 is in: SHOW/HIDE, priority order with drag reordering, GE value rules, predefined label
-styles (Styles tab) and Alt to reveal hidden labels with [edit]. Compiles and unit tests pass; not yet tried in the client.
+**Status:** v1.0.0 is ready for the Plugin Hub: package renamed, LICENSE and icon.png added, and Ground Items
+is no longer toggled (the sidebar warns instead). Compiles and unit tests pass; latest build not yet tried in the client.
 
 ## Up next
-- [ ] Try round 2 in a dev client (`./gradlew run`): drag reorder, GE rules, styles tab, Alt + [edit]
-- [ ] Rule rows are tight at sidebar width; check the item name field still has room
+- [ ] Try the latest build in a dev client (`./gradlew run`), including the Ground Items warning
+- [ ] Make sure this repo is public on GitHub
+- [ ] Submit: fork runelite/plugin-hub, add `plugins/supah-sick-loot-filter` with `repository=` (HTTPS URL) and `commit=` (full hash), open a PR
+- [ ] Releasing updates: PR to plugin-hub that only bumps `commit=`
 - [ ] Maybe: show the gradient in right-click menu entries too (menus only get the flat text color today)
-- [ ] Package name is still `com.example` from the template; rename before publishing to the Plugin Hub
 
 See [README.md](README.md) for how rules, styles and options work.
