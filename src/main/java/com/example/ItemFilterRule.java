@@ -22,9 +22,32 @@ public class ItemFilterRule
 	private Comparator levelComparator = Comparator.GREATER_THAN;
 	private int combatLevel = 0;
 
+	// Label styling, only used by TINT rules. Colors are packed RGB (ARGB for background).
+	private boolean gradient = false;
+	private int gradientRgb = 0xFF8000;
+	private boolean border = false;
+	private int borderRgb = 0xFFFFFF;
+	private boolean background = false;
+	private int backgroundArgb = 0x96000000;
+
 	public Color getColor()
 	{
 		return new Color(colorR, colorG, colorB);
+	}
+
+	public Color getGradientEndColor()
+	{
+		return new Color(gradientRgb);
+	}
+
+	public Color getBorderColor()
+	{
+		return new Color(borderRgb);
+	}
+
+	public Color getBackgroundColor()
+	{
+		return new Color(backgroundArgb, true);
 	}
 
 	public void setColor(Color color)

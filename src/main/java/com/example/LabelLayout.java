@@ -1,5 +1,7 @@
 package com.example;
 
+import java.awt.Rectangle;
+
 /**
  * Screen-space layout math for ground item labels.
  */
@@ -27,5 +29,17 @@ public final class LabelLayout
 	public static int stackOffset(int stackIndex, int fontHeight, int spacing)
 	{
 		return stackIndex * (lineHeight(fontHeight) + Math.max(0, spacing));
+	}
+
+	/**
+	 * The box drawn around a label whose text baseline starts at (textX, baselineY).
+	 */
+	public static Rectangle boxBounds(int textX, int baselineY, int textWidth, int ascent, int fontHeight)
+	{
+		return new Rectangle(
+			textX - BOX_PADDING,
+			baselineY - ascent - BOX_PADDING,
+			textWidth + BOX_PADDING * 2,
+			lineHeight(fontHeight));
 	}
 }

@@ -2,7 +2,11 @@ package com.example;
 
 import java.awt.Color;
 import java.awt.Dimension;
+import java.awt.FontMetrics;
+import java.awt.GradientPaint;
 import java.awt.Graphics2D;
+import java.awt.Paint;
+import java.awt.Rectangle;
 import java.util.List;
 import javax.inject.Inject;
 import net.runelite.api.Client;
@@ -85,11 +89,7 @@ public class SupahSickLootFilterOverlay extends Overlay
 						continue;
 					}
 
-					Color color = Color.WHITE;
-					if (matchedRule != null && matchedRule.getAction() == ItemFilterRule.Action.TINT)
-					{
-						color = matchedRule.getColor();
-					}
+					LabelStyle style = LabelStyle.forRule(matchedRule);
 
 					String displayText = quantity > 1 ? name + " (" + quantity + ")" : name;
 					LocalPoint localPoint = tile.getLocalLocation();
@@ -102,7 +102,7 @@ public class SupahSickLootFilterOverlay extends Overlay
 
 					int yOffset = LabelLayout.stackOffset(stackIndex, fontHeight, config.stackSpacing());
 					Point textPoint = new Point(basePoint.getX(), basePoint.getY() - yOffset);
-					renderText(graphics, textPoint, displayText, color);
+					renderLabel(graphics, textPoint, displayText, style);
 					stackIndex++;
 				}
 			}
@@ -111,15 +111,42 @@ public class SupahSickLootFilterOverlay extends Overlay
 		return null;
 	}
 
-	private void renderText(Graphics2D graphics, Point point, String text, Color color)
+	private void renderLabel(Graphics2D graphics, Point point, String text, LabelStyle style)
 	{
 		int x = point.getX();
 		int y = point.getY();
+		FontMetrics fm = graphics.getFontMetrics();
+		int textWidth = fm.stringWidth(text);
+
+		if (style.getBackground() != null || style.getBorder() != null)
+		{
+			Rectangle box = LabelLayout.boxBounds(x, y, textWidth, fm.getAscent(), fm.getHeight());
+			if (style.getBackground() != null)
+			{
+				graphics.setColor(style.getBackground());
+				graphics.fillRect(box.x, box.y, box.width, box.height);
+			}
+			if (style.getBorder() != null)
+			{
+				graphics.setColor(style.getBorder());
+				graphics.drawRect(box.x, box.y, box.width - 1, box.height - 1);
+			}
+		}
 
 		graphics.setColor(Color.BLACK);
 		graphics.drawString(text, x + 1, y + 1);
 
-		graphics.setColor(color);
-		graphics.drawString(text, x, y);
+		if (style.hasGradient())
+		{
+			Paint previous = graphics.getPaint();
+			graphics.setPaint(new GradientPaint(x, 0, style.getTextColor(), x + Math.max(1, textWidth), 0, style.getGradientEnd()));
+			graphics.drawString(text, x, y);
+			graphics.setPaint(previous);
+		}
+		else
+		{
+			graphics.setColor(style.getTextColor());
+			graphics.drawString(text, x, y);
+		}
 	}
 }
