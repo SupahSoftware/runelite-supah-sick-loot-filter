@@ -27,7 +27,9 @@ import net.runelite.client.util.ColorUtil;
 import net.runelite.client.util.Text;
 
 @PluginDescriptor(
-	name = "Supah Sick Loot Filter"
+	name = "Supah Sick Loot Filter",
+	description = "Filter and restyle ground item labels with priority rules",
+	tags = {"ground", "items", "loot", "filter", "highlight", "hide", "value"}
 )
 public class SupahSickLootFilterPlugin extends Plugin
 {
