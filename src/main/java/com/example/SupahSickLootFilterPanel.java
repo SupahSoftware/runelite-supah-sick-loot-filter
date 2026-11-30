@@ -6,6 +6,7 @@ import java.awt.Color;
 import java.awt.GridLayout;
 import javax.swing.BorderFactory;
 import javax.swing.ButtonGroup;
+import javax.swing.JLabel;
 import javax.swing.JPanel;
 import javax.swing.JToggleButton;
 import javax.swing.border.EmptyBorder;
@@ -26,6 +27,7 @@ public class SupahSickLootFilterPanel extends PluginPanel
 	private final JPanel cardPanel = new JPanel(cards);
 	private final JToggleButton rulesButton = tabButton(RULES);
 	private final JToggleButton stylesButton = tabButton(STYLES);
+	private final JLabel groundItemsWarning = buildGroundItemsWarning();
 
 	public SupahSickLootFilterPanel(FilterRuleService service)
 	{
@@ -46,7 +48,11 @@ public class SupahSickLootFilterPanel extends PluginPanel
 		tabBar.add(stylesButton);
 		rulesButton.addActionListener(e -> showTab(RULES));
 		stylesButton.addActionListener(e -> showTab(STYLES));
-		add(tabBar, BorderLayout.NORTH);
+		JPanel top = new JPanel(new BorderLayout(0, 8));
+		top.setBackground(ColorScheme.DARK_GRAY_COLOR);
+		top.add(groundItemsWarning, BorderLayout.NORTH);
+		top.add(tabBar, BorderLayout.CENTER);
+		add(top, BorderLayout.NORTH);
 
 		cardPanel.setBackground(ColorScheme.DARK_GRAY_COLOR);
 		cardPanel.add(rulesTab, RULES);
@@ -63,6 +69,12 @@ public class SupahSickLootFilterPanel extends PluginPanel
 	{
 		showTab(RULES);
 		rulesTab.editRuleFor(matched, itemName);
+	}
+
+	public void setGroundItemsWarningVisible(boolean visible)
+	{
+		groundItemsWarning.setVisible(visible);
+		revalidate();
 	}
 
 	/**
@@ -89,6 +101,20 @@ public class SupahSickLootFilterPanel extends PluginPanel
 			button.setBackground(button.isSelected() ? ColorScheme.BRAND_ORANGE : ColorScheme.DARKER_GRAY_COLOR);
 			button.setForeground(button.isSelected() ? Color.BLACK : Color.LIGHT_GRAY);
 		}
+	}
+
+	private static JLabel buildGroundItemsWarning()
+	{
+		JLabel label = new JLabel("<html><b>Ground Items is on</b>, so labels are drawn twice. "
+			+ "Turn it off in RuneLite's plugin list.</html>");
+		label.setOpaque(true);
+		label.setBackground(new Color(120, 80, 0));
+		label.setForeground(Color.WHITE);
+		label.setBorder(BorderFactory.createCompoundBorder(
+			BorderFactory.createMatteBorder(0, 3, 0, 0, ColorScheme.BRAND_ORANGE),
+			new EmptyBorder(6, 6, 6, 6)));
+		label.setVisible(false);
+		return label;
 	}
 
 	private static JToggleButton tabButton(String text)

@@ -60,7 +60,7 @@ public class SupahSickLootFilterPlugin extends Plugin
 	private GroundItemLookup groundItemLookup;
 
 	@Inject
-	private GroundItemsToggle groundItemsToggle;
+	private GroundItemsCheck groundItemsCheck;
 
 	@Inject
 	private FilterRuleService filterRuleService;
@@ -86,7 +86,7 @@ public class SupahSickLootFilterPlugin extends Plugin
 		editModeInput = new EditModeInput(keyManager, mouseManager, overlay, this::openEditor);
 		editModeInput.register();
 
-		groundItemsToggle.setEnabled(!config.enabled());
+		updateGroundItemsWarning();
 	}
 
 	@Override
@@ -95,17 +95,27 @@ public class SupahSickLootFilterPlugin extends Plugin
 		clientToolbar.removeNavigation(navButton);
 		overlayManager.remove(overlay);
 		editModeInput.unregister();
-		groundItemsToggle.setEnabled(true);
 	}
 
 	@Subscribe
 	public void onConfigChanged(ConfigChanged event)
 	{
-		if (event.getGroup().equals(SupahSickLootFilterConfig.CONFIG_GROUP)
-			&& event.getKey().equals(SupahSickLootFilterConfig.ENABLED_KEY))
+		boolean ourToggle = event.getGroup().equals(SupahSickLootFilterConfig.CONFIG_GROUP)
+			&& event.getKey().equals(SupahSickLootFilterConfig.ENABLED_KEY);
+		if (ourToggle || GroundItemsCheck.isGroundItemsToggle(event.getGroup(), event.getKey()))
 		{
-			groundItemsToggle.setEnabled(!config.enabled());
+			updateGroundItemsWarning();
 		}
+	}
+
+	/**
+	 * With Ground Items on too, every label is drawn twice. We can't switch it off for the user
+	 * (Plugin Hub rules), so the panel asks them to.
+	 */
+	private void updateGroundItemsWarning()
+	{
+		boolean warn = GroundItemsCheck.shouldWarn(config.enabled(), groundItemsCheck.isGroundItemsEnabled());
+		SwingUtilities.invokeLater(() -> panel.setGroundItemsWarningVisible(warn));
 	}
 
 	/**
