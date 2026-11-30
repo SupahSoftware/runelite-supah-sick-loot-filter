@@ -10,11 +10,16 @@ import java.awt.event.FocusAdapter;
 import java.awt.event.FocusEvent;
 import java.lang.reflect.Type;
 import java.util.ArrayList;
+import java.util.Collections;
+import java.util.IdentityHashMap;
 import java.util.List;
+import java.util.Set;
+import java.util.function.Consumer;
 import javax.swing.BorderFactory;
 import javax.swing.Box;
 import javax.swing.BoxLayout;
 import javax.swing.JButton;
+import javax.swing.JCheckBox;
 import javax.swing.JColorChooser;
 import javax.swing.JLabel;
 import javax.swing.JPanel;
@@ -38,6 +43,9 @@ public class SupahSickLootFilterPanel extends PluginPanel
 	private String searchQuery = "";
 	private ItemFilterRule newlyAdded = null;
 	private JTextField focusAfterRebuild = null;
+	// Identity set: ItemFilterRule's equals() is value based, and two rules can look identical.
+	private final Set<ItemFilterRule> expandedRules = Collections.newSetFromMap(new IdentityHashMap<>());
+	private static final String STYLE_OPTIONS_KEY = "styleOptions";
 
 	public SupahSickLootFilterPanel(ConfigManager configManager, Gson gson)
 	{
@@ -126,7 +134,7 @@ public class SupahSickLootFilterPanel extends PluginPanel
 	{
 		if (index >= 0 && index < rules.size())
 		{
-			rules.remove(index);
+			expandedRules.remove(rules.remove(index));
 			saveRules();
 			rebuildPanel();
 		}
@@ -185,9 +193,15 @@ public class SupahSickLootFilterPanel extends PluginPanel
 	{
 		ItemFilterRule rule = rules.get(index);
 
-		JPanel wrapper = new JPanel(new BorderLayout());
+		JPanel wrapper = new JPanel(new BorderLayout())
+		{
+			@Override
+			public Dimension getMaximumSize()
+			{
+				return new Dimension(Integer.MAX_VALUE, getPreferredSize().height);
+			}
+		};
 		wrapper.setBackground(ColorScheme.DARK_GRAY_COLOR);
-		wrapper.setMaximumSize(new Dimension(Integer.MAX_VALUE, 30));
 
 		JPanel rowPanel = new JPanel();
 		rowPanel.setLayout(new BoxLayout(rowPanel, BoxLayout.X_AXIS));
@@ -318,6 +332,12 @@ public class SupahSickLootFilterPanel extends PluginPanel
 			}
 		});
 
+		// Expandable options under the row
+		boolean expanded = expandedRules.contains(rule);
+		JPanel optionsPanel = buildOptionsPanel(rule);
+		optionsPanel.setVisible(expanded);
+		JPanel styleOptions = (JPanel) optionsPanel.getClientProperty(STYLE_OPTIONS_KEY);
+
 		actionBtn.addActionListener(e ->
 		{
 			if (rule.getAction() == ItemFilterRule.Action.HIDE)
@@ -330,12 +350,43 @@ public class SupahSickLootFilterPanel extends PluginPanel
 			}
 			actionBtn.setText(rule.getAction().name());
 			colorButton.setVisible(rule.getAction() == ItemFilterRule.Action.TINT);
+			styleOptions.setVisible(rule.getAction() == ItemFilterRule.Action.TINT);
+			wrapper.revalidate();
 			saveRules();
 		});
 		rowPanel.add(actionBtn);
 		rowPanel.add(Box.createRigidArea(new Dimension(2, 0)));
 
 		rowPanel.add(colorButton);
+		rowPanel.add(Box.createRigidArea(new Dimension(2, 0)));
+
+		// Options toggle
+		JButton optionsButton = new JButton(expanded ? "▴" : "▾");
+		optionsButton.setToolTipText("More options");
+		optionsButton.setMargin(new java.awt.Insets(0, 0, 0, 0));
+		optionsButton.setForeground(Color.LIGHT_GRAY);
+		optionsButton.setContentAreaFilled(false);
+		optionsButton.setBorder(BorderFactory.createEmptyBorder());
+		optionsButton.setFocusPainted(false);
+		optionsButton.setPreferredSize(new Dimension(12, 18));
+		optionsButton.setMaximumSize(new Dimension(12, 18));
+		optionsButton.addActionListener(e ->
+		{
+			boolean nowExpanded = !optionsPanel.isVisible();
+			if (nowExpanded)
+			{
+				expandedRules.add(rule);
+			}
+			else
+			{
+				expandedRules.remove(rule);
+			}
+			optionsPanel.setVisible(nowExpanded);
+			optionsButton.setText(nowExpanded ? "▴" : "▾");
+			ruleListPanel.revalidate();
+			ruleListPanel.repaint();
+		});
+		rowPanel.add(optionsButton);
 		rowPanel.add(Box.createRigidArea(new Dimension(2, 0)));
 
 		// Delete button
@@ -351,7 +402,147 @@ public class SupahSickLootFilterPanel extends PluginPanel
 		rowPanel.add(deleteButton);
 
 		wrapper.add(rowPanel, BorderLayout.CENTER);
+		wrapper.add(optionsPanel, BorderLayout.SOUTH);
 		return wrapper;
+	}
+
+	private JPanel buildOptionsPanel(ItemFilterRule rule)
+	{
+		JPanel panel = new JPanel();
+		panel.setLayout(new BoxLayout(panel, BoxLayout.Y_AXIS));
+		panel.setBackground(ColorScheme.DARKER_GRAY_COLOR);
+		panel.setBorder(new EmptyBorder(0, 8, 4, 4));
+
+		// Combat level condition
+		JPanel levelRow = optionRow("Combat level");
+		JButton levelComparatorBtn = createToggleButton(rule.getLevelComparator().toString());
+		levelComparatorBtn.setPreferredSize(new Dimension(24, 20));
+		levelComparatorBtn.setMaximumSize(new Dimension(24, 20));
+		levelComparatorBtn.addActionListener(e ->
+		{
+			rule.setLevelComparator(rule.getLevelComparator() == ItemFilterRule.Comparator.GREATER_THAN
+				? ItemFilterRule.Comparator.LESS_THAN
+				: ItemFilterRule.Comparator.GREATER_THAN);
+			levelComparatorBtn.setText(rule.getLevelComparator().toString());
+			saveRules();
+		});
+		levelRow.add(levelComparatorBtn);
+		levelRow.add(Box.createRigidArea(new Dimension(2, 0)));
+
+		JTextField levelField = new HintTextField("any");
+		levelField.setText(rule.getCombatLevel() > 0 ? String.valueOf(rule.getCombatLevel()) : "");
+		levelField.setToolTipText("Only apply this rule when your combat level matches. Blank means any level.");
+		styleInput(levelField);
+		levelField.setPreferredSize(new Dimension(36, 20));
+		levelField.setMaximumSize(new Dimension(36, 20));
+		levelField.getDocument().addDocumentListener(onChange(() ->
+		{
+			rule.setCombatLevel(RuleInputs.parseCombatLevel(levelField.getText()));
+			saveRules();
+		}));
+		levelRow.add(levelField);
+		panel.add(levelRow);
+
+		// Style options, only meaningful for TINT rules
+		JPanel styleOptions = new JPanel();
+		styleOptions.setLayout(new BoxLayout(styleOptions, BoxLayout.Y_AXIS));
+		styleOptions.setOpaque(false);
+		styleOptions.setVisible(rule.getAction() == ItemFilterRule.Action.TINT);
+
+		styleOptions.add(toggleWithColor("Gradient", rule.isGradient(), rule::setGradient,
+			rule.getGradientEndColor(), c -> rule.setGradientRgb(c.getRGB() & 0xFFFFFF), false,
+			"Blend the label from the tint color into this color"));
+		styleOptions.add(toggleWithColor("Border", rule.isBorder(), rule::setBorder,
+			rule.getBorderColor(), c -> rule.setBorderRgb(c.getRGB() & 0xFFFFFF), false,
+			"Draw a border around the label"));
+		styleOptions.add(toggleWithColor("Background", rule.isBackground(), rule::setBackground,
+			rule.getBackgroundColor(), c -> rule.setBackgroundArgb(c.getRGB()), true,
+			"Fill a box behind the label (supports transparency)"));
+
+		panel.add(styleOptions);
+		panel.putClientProperty(STYLE_OPTIONS_KEY, styleOptions);
+		return panel;
+	}
+
+	private JPanel toggleWithColor(String label, boolean enabled, Consumer<Boolean> setEnabled,
+		Color color, Consumer<Color> setColor, boolean allowAlpha, String tooltip)
+	{
+		JPanel row = optionRow(label);
+		row.setToolTipText(tooltip);
+
+		JCheckBox checkBox = new JCheckBox();
+		checkBox.setSelected(enabled);
+		checkBox.setOpaque(false);
+		checkBox.setToolTipText(tooltip);
+
+		JButton swatch = new JButton();
+		swatch.setBackground(color);
+		swatch.setPreferredSize(new Dimension(18, 18));
+		swatch.setMaximumSize(new Dimension(18, 18));
+		swatch.setBorder(BorderFactory.createLineBorder(Color.GRAY));
+		swatch.setFocusPainted(false);
+		swatch.setEnabled(enabled);
+		swatch.addActionListener(e ->
+		{
+			Color chosen = JColorChooser.showDialog(row, label + " Color", swatch.getBackground(), allowAlpha);
+			if (chosen != null)
+			{
+				setColor.accept(chosen);
+				swatch.setBackground(chosen);
+				saveRules();
+			}
+		});
+
+		checkBox.addActionListener(e ->
+		{
+			setEnabled.accept(checkBox.isSelected());
+			swatch.setEnabled(checkBox.isSelected());
+			saveRules();
+		});
+
+		row.add(checkBox);
+		row.add(Box.createRigidArea(new Dimension(2, 0)));
+		row.add(swatch);
+		return row;
+	}
+
+	private JPanel optionRow(String label)
+	{
+		JPanel row = new JPanel();
+		row.setLayout(new BoxLayout(row, BoxLayout.X_AXIS));
+		row.setOpaque(false);
+		row.setBorder(new EmptyBorder(3, 0, 0, 0));
+		row.setAlignmentX(LEFT_ALIGNMENT);
+
+		JLabel jLabel = new JLabel(label);
+		jLabel.setForeground(Color.LIGHT_GRAY);
+		row.add(jLabel);
+		row.add(Box.createHorizontalGlue());
+		return row;
+	}
+
+	private static DocumentListener onChange(Runnable action)
+	{
+		return new DocumentListener()
+		{
+			@Override
+			public void insertUpdate(DocumentEvent e)
+			{
+				action.run();
+			}
+
+			@Override
+			public void removeUpdate(DocumentEvent e)
+			{
+				action.run();
+			}
+
+			@Override
+			public void changedUpdate(DocumentEvent e)
+			{
+				action.run();
+			}
+		};
 	}
 
 	private void parseQuantity(ItemFilterRule rule, JTextField field)
