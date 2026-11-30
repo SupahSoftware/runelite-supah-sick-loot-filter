@@ -55,33 +55,6 @@ public class FilterRuleService
 
 	public ItemFilterRule findMatchingRule(String itemName, int quantity)
 	{
-		for (ItemFilterRule rule : getRules())
-		{
-			if (rule.getItemName().isEmpty())
-			{
-				continue;
-			}
-
-			if (!itemName.toLowerCase().contains(rule.getItemName().toLowerCase()))
-			{
-				continue;
-			}
-
-			boolean quantityMatch;
-			if (rule.getComparator() == ItemFilterRule.Comparator.GREATER_THAN)
-			{
-				quantityMatch = quantity >= rule.getQuantity();
-			}
-			else
-			{
-				quantityMatch = quantity <= rule.getQuantity();
-			}
-
-			if (quantityMatch)
-			{
-				return rule;
-			}
-		}
-		return null;
+		return RuleMatcher.findMatchingRule(getRules(), itemName, quantity);
 	}
 }
