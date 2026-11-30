@@ -14,11 +14,11 @@ public final class RuleMatcher
 	/**
 	 * Returns the first rule that matches the item, or null if none do.
 	 */
-	public static ItemFilterRule findMatchingRule(List<ItemFilterRule> rules, String itemName, int quantity)
+	public static ItemFilterRule findMatchingRule(List<ItemFilterRule> rules, String itemName, int quantity, int combatLevel)
 	{
 		for (ItemFilterRule rule : rules)
 		{
-			if (matches(rule, itemName, quantity))
+			if (matches(rule, itemName, quantity, combatLevel))
 			{
 				return rule;
 			}
@@ -26,7 +26,7 @@ public final class RuleMatcher
 		return null;
 	}
 
-	static boolean matches(ItemFilterRule rule, String itemName, int quantity)
+	static boolean matches(ItemFilterRule rule, String itemName, int quantity, int combatLevel)
 	{
 		String pattern = rule.getItemName();
 		if (pattern == null || pattern.isEmpty())
@@ -39,7 +39,12 @@ public final class RuleMatcher
 			return false;
 		}
 
-		return compare(rule.getComparator(), quantity, rule.getQuantity());
+		if (!compare(rule.getComparator(), quantity, rule.getQuantity()))
+		{
+			return false;
+		}
+
+		return rule.getCombatLevel() <= 0 || compare(rule.getLevelComparator(), combatLevel, rule.getCombatLevel());
 	}
 
 	static boolean compare(ItemFilterRule.Comparator comparator, int actual, int threshold)

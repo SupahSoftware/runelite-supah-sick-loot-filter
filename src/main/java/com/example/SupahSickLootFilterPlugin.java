@@ -153,7 +153,8 @@ public class SupahSickLootFilterPlugin extends Plugin
 		int sceneY = event.getActionParam1();
 		int quantity = getGroundItemQuantity(itemId, sceneX, sceneY);
 
-		ItemFilterRule matched = filterRuleService.findMatchingRule(itemName, quantity);
+		int combatLevel = client.getLocalPlayer() != null ? client.getLocalPlayer().getCombatLevel() : 0;
+		ItemFilterRule matched = filterRuleService.findMatchingRule(itemName, quantity, combatLevel);
 		if (matched == null)
 		{
 			return;

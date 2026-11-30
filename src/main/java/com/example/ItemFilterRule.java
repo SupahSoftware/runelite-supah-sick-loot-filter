@@ -18,6 +18,10 @@ public class ItemFilterRule
 	private int colorG = 255;
 	private int colorB = 0;
 
+	// Combat level condition. A level of 0 or less means "any level".
+	private Comparator levelComparator = Comparator.GREATER_THAN;
+	private int combatLevel = 0;
+
 	public Color getColor()
 	{
 		return new Color(colorR, colorG, colorB);

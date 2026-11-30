@@ -53,8 +53,8 @@ public class FilterRuleService
 		return cachedRules;
 	}
 
-	public ItemFilterRule findMatchingRule(String itemName, int quantity)
+	public ItemFilterRule findMatchingRule(String itemName, int quantity, int combatLevel)
 	{
-		return RuleMatcher.findMatchingRule(getRules(), itemName, quantity);
+		return RuleMatcher.findMatchingRule(getRules(), itemName, quantity, combatLevel);
 	}
 }

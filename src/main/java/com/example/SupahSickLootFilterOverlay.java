@@ -49,6 +49,7 @@ public class SupahSickLootFilterOverlay extends Overlay
 		Scene scene = client.getScene();
 		Tile[][][] tiles = scene.getTiles();
 		int plane = client.getPlane();
+		int combatLevel = client.getLocalPlayer() != null ? client.getLocalPlayer().getCombatLevel() : 0;
 
 		for (int x = 0; x < SCENE_SIZE; x++)
 		{
@@ -76,7 +77,7 @@ public class SupahSickLootFilterOverlay extends Overlay
 					}
 
 					int quantity = item.getQuantity();
-					ItemFilterRule matchedRule = filterRuleService.findMatchingRule(name, quantity);
+					ItemFilterRule matchedRule = filterRuleService.findMatchingRule(name, quantity, combatLevel);
 
 					if (matchedRule != null && matchedRule.getAction() == ItemFilterRule.Action.HIDE)
 					{
