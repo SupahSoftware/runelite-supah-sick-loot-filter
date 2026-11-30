@@ -5,9 +5,9 @@ is no longer toggled (the sidebar warns instead). Compiles and unit tests pass; 
 
 ## Up next
 - [ ] Try the latest build in a dev client (`./gradlew run`), including the Ground Items warning
-- [ ] Make sure this repo is public on GitHub
-- [ ] Submit: fork runelite/plugin-hub, add `plugins/supah-sick-loot-filter` with `repository=` (HTTPS URL) and `commit=` (full hash), open a PR
-- [ ] Releasing updates: PR to plugin-hub that only bumps `commit=`
+- [ ] Plugin Hub PR [runelite/plugin-hub#21622](https://github.com/runelite/plugin-hub/pull/21622) is open: watch CI and reviewer comments
+- [ ] Fixes for the review: push here, then bump `commit=` on the same PR (fork checkout: `~/Repositories/plugin-hub`, branch `supahsoftware/supah-sick-loot-filter`)
+- [ ] Releasing updates after merge: new plugin-hub PR that only bumps `commit=`
 - [ ] Maybe: show the gradient in right-click menu entries too (menus only get the flat text color today)
 
 See [README.md](README.md) for how rules, styles and options work.
