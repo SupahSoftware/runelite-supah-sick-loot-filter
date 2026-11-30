@@ -200,6 +200,13 @@ class RulesTab extends JPanel
 			scrollToAfterRebuild = null;
 			SwingUtilities.invokeLater(() ->
 			{
+				// [edit] opens the sidebar in the same moment, so force layout first; otherwise
+				// the row may still have zero size and the scroll lands in the wrong place.
+				java.awt.Container root = SwingUtilities.getRootPane(this);
+				if (root != null)
+				{
+					root.validate();
+				}
 				for (RowEntry entry : rowEntries)
 				{
 					if (entry.rule == target)
