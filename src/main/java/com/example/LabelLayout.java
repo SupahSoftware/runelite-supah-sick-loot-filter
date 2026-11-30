@@ -8,7 +8,7 @@ import java.awt.Rectangle;
 public final class LabelLayout
 {
 	/** Padding between label text and its (optional) box edge, in pixels. */
-	public static final int BOX_PADDING = 2;
+	public static final int BOX_PADDING = 4;
 
 	private LabelLayout()
 	{
