@@ -194,6 +194,15 @@ public class RuleMatcherTest
 	}
 
 	@Test
+	public void togglesFlipBothWays()
+	{
+		assertSame(ItemFilterRule.Comparator.LESS_THAN, ItemFilterRule.Comparator.GREATER_THAN.flipped());
+		assertSame(ItemFilterRule.Comparator.GREATER_THAN, ItemFilterRule.Comparator.LESS_THAN.flipped());
+		assertSame(ItemFilterRule.Action.HIDE, ItemFilterRule.Action.SHOW.flipped());
+		assertSame(ItemFilterRule.Action.SHOW, ItemFilterRule.Action.HIDE.flipped());
+	}
+
+	@Test
 	public void labelTextShowsQuantityOnlyForStacks()
 	{
 		assertEquals("Bones", new GroundItem("Bones", 1, 0, 0).getLabelText());

@@ -7,15 +7,15 @@ import java.awt.Dimension;
 import java.awt.Graphics;
 import java.awt.Graphics2D;
 import java.awt.RenderingHints;
+import java.awt.event.FocusAdapter;
+import java.awt.event.FocusEvent;
 import javax.swing.Box;
 import javax.swing.BoxLayout;
 import javax.swing.JButton;
 import javax.swing.JComponent;
-import javax.swing.JLabel;
 import javax.swing.JOptionPane;
 import javax.swing.JPanel;
 import javax.swing.JTextField;
-import javax.swing.SwingUtilities;
 import javax.swing.border.EmptyBorder;
 import net.runelite.client.ui.ColorScheme;
 import net.runelite.client.ui.FontManager;
@@ -26,9 +26,9 @@ import net.runelite.client.ui.FontManager;
 class StylesTab extends JPanel
 {
 	private final FilterRuleService service;
+	/** Rule rows list the styles in their pickers, so they rebuild when styles change. */
 	private final Runnable onStylesChanged;
 	private final JPanel listPanel = new JPanel();
-	private JComponent focusAfterRebuild;
 
 	StylesTab(FilterRuleService service, Runnable onStylesChanged)
 	{
@@ -41,21 +41,10 @@ class StylesTab extends JPanel
 		JPanel header = new JPanel();
 		header.setLayout(new BoxLayout(header, BoxLayout.Y_AXIS));
 		header.setBackground(ColorScheme.DARK_GRAY_COLOR);
-
-		JPanel titleRow = new JPanel(new BorderLayout());
-		titleRow.setBackground(ColorScheme.DARK_GRAY_COLOR);
-		titleRow.setAlignmentX(Component.LEFT_ALIGNMENT);
-		JLabel title = new JLabel("Label Styles");
-		title.setForeground(Color.WHITE);
-		titleRow.add(title, BorderLayout.WEST);
-		JButton addButton = new JButton("+");
-		addButton.setToolTipText("Add a style");
-		addButton.addActionListener(e -> addStyle());
-		titleRow.add(addButton, BorderLayout.EAST);
-		header.add(titleRow);
-		header.add(Box.createRigidArea(new Dimension(0, 3)));
+		header.add(PanelUi.header("Label Styles", "Add a style", button -> addStyle()));
+		header.add(PanelUi.vgap(3));
 		header.add(PanelUi.hint("Pick a style in a rule's ▾ options."));
-		header.add(Box.createRigidArea(new Dimension(0, 2)));
+		header.add(PanelUi.vgap(2));
 		add(header, BorderLayout.NORTH);
 
 		listPanel.setLayout(new BoxLayout(listPanel, BoxLayout.Y_AXIS));
@@ -65,13 +54,29 @@ class StylesTab extends JPanel
 		rebuild();
 	}
 
+	void rebuild()
+	{
+		listPanel.removeAll();
+		for (LabelStylePreset style : service.getStyles())
+		{
+			listPanel.add(PanelUi.vgap(3));
+			listPanel.add(buildStyleCard(style));
+		}
+		if (service.getStyles().isEmpty())
+		{
+			listPanel.add(PanelUi.vgap(6));
+			listPanel.add(PanelUi.hint("No styles yet. Press + to add one,"));
+			listPanel.add(PanelUi.hint("e.g. \"Ultra rare\"."));
+		}
+		listPanel.add(Box.createVerticalGlue());
+		revalidate();
+		repaint();
+	}
+
 	private void addStyle()
 	{
-		LabelStylePreset style = new LabelStylePreset();
-		service.getStyles().add(style);
-		service.save();
-		rebuild();
-		onStylesChanged.run();
+		service.getStyles().add(new LabelStylePreset());
+		stylesChanged();
 	}
 
 	private void deleteStyle(LabelStylePreset style)
@@ -89,92 +94,59 @@ class StylesTab extends JPanel
 			}
 		}
 		service.deleteStyle(style);
+		stylesChanged();
+	}
+
+	private void stylesChanged()
+	{
 		service.save();
 		rebuild();
 		onStylesChanged.run();
 	}
 
-	void rebuild()
-	{
-		listPanel.removeAll();
-
-		for (LabelStylePreset style : service.getStyles())
-		{
-			listPanel.add(Box.createRigidArea(new Dimension(0, 3)));
-			listPanel.add(buildStyleCard(style));
-		}
-
-		if (service.getStyles().isEmpty())
-		{
-			listPanel.add(Box.createRigidArea(new Dimension(0, 6)));
-			listPanel.add(PanelUi.hint("No styles yet. Press + to add one,"));
-			listPanel.add(PanelUi.hint("e.g. \"Ultra rare\"."));
-		}
-
-		listPanel.add(Box.createVerticalGlue());
-		revalidate();
-		repaint();
-
-		if (focusAfterRebuild != null)
-		{
-			JComponent focus = focusAfterRebuild;
-			focusAfterRebuild = null;
-			SwingUtilities.invokeLater(focus::requestFocusInWindow);
-		}
-	}
-
 	private JPanel buildStyleCard(LabelStylePreset style)
 	{
-		JPanel card = new JPanel()
-		{
-			@Override
-			public Dimension getMaximumSize()
-			{
-				return new Dimension(Integer.MAX_VALUE, getPreferredSize().height);
-			}
-		};
+		JPanel card = new PanelUi.FillWidthPanel(null);
 		card.setLayout(new BoxLayout(card, BoxLayout.Y_AXIS));
 		card.setBackground(ColorScheme.DARKER_GRAY_COLOR);
 		card.setBorder(new EmptyBorder(4, 6, 6, 6));
 
 		StylePreview preview = new StylePreview(style);
 
-		JPanel nameRow = new JPanel();
-		nameRow.setLayout(new BoxLayout(nameRow, BoxLayout.X_AXIS));
-		nameRow.setOpaque(false);
-		nameRow.setAlignmentX(Component.LEFT_ALIGNMENT);
-		JTextField nameField = new PanelUi.HintTextField("Style name");
-		nameField.setText(style.getName());
-		PanelUi.styleInput(nameField);
-		nameField.setMaximumSize(new Dimension(Integer.MAX_VALUE, 24));
-		nameField.getDocument().addDocumentListener(PanelUi.onChange(() ->
+		JTextField nameField = PanelUi.fillWidth(PanelUi.textField("Style name", style.getName(), null, text ->
 		{
-			style.setName(nameField.getText());
+			style.setName(text);
 			preview.repaint();
 			service.save();
 		}));
 		// Refresh rule style pickers once the name is settled, not on every keystroke
-		nameField.addFocusListener(new java.awt.event.FocusAdapter()
+		nameField.addFocusListener(new FocusAdapter()
 		{
 			@Override
-			public void focusLost(java.awt.event.FocusEvent e)
+			public void focusLost(FocusEvent e)
 			{
 				onStylesChanged.run();
 			}
 		});
 		if (style.getName().isEmpty())
 		{
-			focusAfterRebuild = nameField;
+			PanelUi.focusLater(nameField);
 		}
-		nameRow.add(nameField);
-		nameRow.add(Box.createRigidArea(new Dimension(4, 0)));
+
 		JButton deleteButton = PanelUi.flatButton("X", new Color(200, 80, 80), "Delete this style");
 		PanelUi.fixSize(deleteButton, 14, 18);
 		deleteButton.addActionListener(e -> deleteStyle(style));
-		nameRow.add(deleteButton);
-		card.add(nameRow);
-		card.add(Box.createRigidArea(new Dimension(0, 4)));
 
+		JPanel nameRow = new JPanel();
+		nameRow.setLayout(new BoxLayout(nameRow, BoxLayout.X_AXIS));
+		nameRow.setOpaque(false);
+		nameRow.setAlignmentX(Component.LEFT_ALIGNMENT);
+		nameRow.add(nameField);
+		nameRow.add(Box.createRigidArea(new Dimension(4, 0)));
+		nameRow.add(deleteButton);
+
+		card.add(nameRow);
+		card.add(PanelUi.vgap(4));
 		card.add(preview);
 		card.add(PanelUi.styleEditor(style, true, () ->
 		{
@@ -190,14 +162,15 @@ class StylesTab extends JPanel
 	private static class StylePreview extends JComponent
 	{
 		private static final Color GROUND = new Color(64, 58, 44);
+		private static final int HEIGHT = 26;
 		private final LabelStylePreset style;
 
 		StylePreview(LabelStylePreset style)
 		{
 			this.style = style;
 			setAlignmentX(Component.LEFT_ALIGNMENT);
-			setPreferredSize(new Dimension(100, 26));
-			setMaximumSize(new Dimension(Integer.MAX_VALUE, 26));
+			setPreferredSize(new Dimension(100, HEIGHT));
+			setMaximumSize(new Dimension(Integer.MAX_VALUE, HEIGHT));
 		}
 
 		@Override

@@ -1,10 +1,12 @@
 package com.example;
 
+import java.awt.BorderLayout;
 import java.awt.Color;
 import java.awt.Component;
 import java.awt.Dimension;
 import java.awt.Graphics;
 import java.awt.Insets;
+import java.awt.LayoutManager;
 import java.util.function.Consumer;
 import javax.swing.BorderFactory;
 import javax.swing.Box;
@@ -16,9 +18,15 @@ import javax.swing.JComponent;
 import javax.swing.JLabel;
 import javax.swing.JPanel;
 import javax.swing.JTextField;
+import javax.swing.SwingUtilities;
 import javax.swing.border.EmptyBorder;
 import javax.swing.event.DocumentEvent;
 import javax.swing.event.DocumentListener;
+import javax.swing.text.AbstractDocument;
+import javax.swing.text.AttributeSet;
+import javax.swing.text.BadLocationException;
+import javax.swing.text.DocumentFilter;
+import net.runelite.client.ui.ColorScheme;
 
 /**
  * Small shared Swing building blocks for the sidebar panel.
@@ -38,6 +46,107 @@ final class PanelUi
 		c.setPreferredSize(d);
 		c.setMaximumSize(d);
 		c.setMinimumSize(d);
+	}
+
+	static Component hgap()
+	{
+		return Box.createRigidArea(new Dimension(2, 0));
+	}
+
+	static Component vgap(int height)
+	{
+		return Box.createRigidArea(new Dimension(0, height));
+	}
+
+	static void focusLater(JComponent component)
+	{
+		SwingUtilities.invokeLater(component::requestFocusInWindow);
+	}
+
+	/**
+	 * A tab's title row with a + button on the right. The button is handed to onAdd so it
+	 * can anchor a popup.
+	 */
+	static JPanel header(String title, String addTooltip, Consumer<JButton> onAdd)
+	{
+		JPanel row = new JPanel(new BorderLayout());
+		row.setBackground(ColorScheme.DARK_GRAY_COLOR);
+		row.setAlignmentX(Component.LEFT_ALIGNMENT);
+
+		JLabel label = new JLabel(title);
+		label.setForeground(Color.WHITE);
+		row.add(label, BorderLayout.WEST);
+
+		JButton add = new JButton("+");
+		add.setToolTipText(addTooltip);
+		add.addActionListener(e -> onAdd.accept(add));
+		row.add(add, BorderLayout.EAST);
+		return row;
+	}
+
+	/**
+	 * A styled text field with grey hint text that reports every edit.
+	 */
+	static JTextField textField(String hint, String text, String tooltip, Consumer<String> onChange)
+	{
+		JTextField field = new HintTextField(hint);
+		field.setText(text);
+		field.setToolTipText(tooltip);
+		styleInput(field);
+		field.getDocument().addDocumentListener(onChange(() -> onChange.accept(field.getText())));
+		return field;
+	}
+
+	static JTextField fillWidth(JTextField field)
+	{
+		field.setMaximumSize(new Dimension(Integer.MAX_VALUE, 24));
+		field.setAlignmentX(Component.LEFT_ALIGNMENT);
+		return field;
+	}
+
+	/**
+	 * Only lets digits into the field (pasted commas and letters are dropped).
+	 */
+	static JTextField digitsOnly(JTextField field)
+	{
+		((AbstractDocument) field.getDocument()).setDocumentFilter(new DocumentFilter()
+		{
+			@Override
+			public void insertString(FilterBypass fb, int offset, String text, AttributeSet attr) throws BadLocationException
+			{
+				super.insertString(fb, offset, digits(text), attr);
+			}
+
+			@Override
+			public void replace(FilterBypass fb, int offset, int length, String text, AttributeSet attrs) throws BadLocationException
+			{
+				super.replace(fb, offset, length, digits(text), attrs);
+			}
+
+			private String digits(String text)
+			{
+				return text == null ? null : text.replaceAll("[^0-9]", "");
+			}
+		});
+		return field;
+	}
+
+	/**
+	 * A button that flips between >= and <=.
+	 */
+	static JButton comparatorToggle(ItemFilterRule.Comparator initial, Consumer<ItemFilterRule.Comparator> onChange, String tooltip)
+	{
+		ItemFilterRule.Comparator[] current = {initial};
+		JButton button = toggleButton(initial.toString(), 16f);
+		fixSize(button, 24, 22);
+		button.setToolTipText(tooltip);
+		button.addActionListener(e ->
+		{
+			current[0] = current[0].flipped();
+			button.setText(current[0].toString());
+			onChange.accept(current[0]);
+		});
+		return button;
 	}
 
 	static void styleInput(JTextField field)
@@ -203,6 +312,24 @@ final class PanelUi
 				action.run();
 			}
 		};
+	}
+
+	/**
+	 * A panel that stretches to the full width of a vertical BoxLayout but never grows taller
+	 * than it needs to be.
+	 */
+	static class FillWidthPanel extends JPanel
+	{
+		FillWidthPanel(LayoutManager layout)
+		{
+			super(layout);
+		}
+
+		@Override
+		public Dimension getMaximumSize()
+		{
+			return new Dimension(Integer.MAX_VALUE, getPreferredSize().height);
+		}
 	}
 
 	/**

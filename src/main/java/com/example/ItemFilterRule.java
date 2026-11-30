@@ -21,6 +21,9 @@ public class ItemFilterRule implements StyleSource
 	private long geValue = 0;
 
 	private Action action = Action.SHOW;
+
+	// Text color. Stored as separate channels (unlike the packed colors below) to stay
+	// compatible with rules saved by earlier versions.
 	private int colorR = 255;
 	private int colorG = 255;
 	private int colorB = 0;
@@ -80,6 +83,11 @@ public class ItemFilterRule implements StyleSource
 			this.symbol = symbol;
 		}
 
+		public Comparator flipped()
+		{
+			return this == GREATER_THAN ? LESS_THAN : GREATER_THAN;
+		}
+
 		@Override
 		public String toString()
 		{
@@ -111,6 +119,11 @@ public class ItemFilterRule implements StyleSource
 		HIDE,
 		// Older saves used TINT (and before that HIGHLIGHT) for this action.
 		@SerializedName(value = "SHOW", alternate = {"TINT", "HIGHLIGHT"})
-		SHOW
+		SHOW;
+
+		public Action flipped()
+		{
+			return this == SHOW ? HIDE : SHOW;
+		}
 	}
 }

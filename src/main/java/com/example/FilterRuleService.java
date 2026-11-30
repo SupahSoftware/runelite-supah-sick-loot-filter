@@ -93,6 +93,14 @@ public class FilterRuleService
 		return LabelStyle.forRule(rule, styles);
 	}
 
+	/**
+	 * The preset a rule points at, or null if it uses its own custom look.
+	 */
+	public LabelStylePreset findStyle(String id)
+	{
+		return LabelStyle.findPreset(styles, id);
+	}
+
 	private <T> List<T> parse(String key, Type type)
 	{
 		String json = configManager.getConfiguration(SupahSickLootFilterConfig.CONFIG_GROUP, key);

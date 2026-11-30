@@ -5,7 +5,7 @@ package com.example;
  */
 public final class RuleInputs
 {
-	public static final int MAX_COMBAT_LEVEL = 126;
+	private static final int MAX_COMBAT_LEVEL = 126;
 
 	private RuleInputs()
 	{
