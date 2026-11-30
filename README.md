@@ -27,7 +27,7 @@ Press **+** and pick a rule type. New rules go on top.
 
 | Control | What it does |
 | --- | --- |
-| `SHOW` / `HIDE` | Draw the label in the rule's look, or hide it (and its right-click menu entries) |
+| `SHOW` / `HIDE` | Draw the label in the rule's look, or hide just the label (the item stays in the right-click menu and can still be taken) |
 | Color swatch | Text color, used for the label and the menu entry (custom look only) |
 | ▾ | Opens more options for the rule |
 

@@ -267,7 +267,7 @@ class RulesTab extends JPanel
 
 		JButton actionBtn = PanelUi.toggleButton(rule.getAction().name(), 11f);
 		PanelUi.fixSize(actionBtn, 38, 22);
-		actionBtn.setToolTipText("SHOW draws the label in the chosen look, HIDE hides it (hold Alt to see hidden items)");
+		actionBtn.setToolTipText("SHOW draws the label in the chosen look, HIDE hides the label but keeps the item in the right-click menu (hold Alt to see hidden labels)");
 		actionBtn.addActionListener(e ->
 		{
 			rule.setAction(rule.getAction() == ItemFilterRule.Action.HIDE ? ItemFilterRule.Action.SHOW : ItemFilterRule.Action.HIDE);

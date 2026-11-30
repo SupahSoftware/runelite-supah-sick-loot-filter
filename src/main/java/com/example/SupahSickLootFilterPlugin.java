@@ -6,8 +6,6 @@ import java.awt.Graphics2D;
 import java.awt.event.KeyEvent;
 import java.awt.event.MouseEvent;
 import java.awt.image.BufferedImage;
-import java.util.ArrayList;
-import java.util.List;
 import javax.inject.Inject;
 import javax.swing.SwingUtilities;
 import lombok.extern.slf4j.Slf4j;
@@ -166,17 +164,9 @@ public class SupahSickLootFilterPlugin extends Plugin
 			return;
 		}
 
+		// HIDE only hides the ground label: the item stays in the menu and can still be taken
 		ItemFilterRule matched = filterRuleService.findMatchingRule(item);
-		if (matched == null)
-		{
-			return;
-		}
-
-		if (matched.getAction() == ItemFilterRule.Action.HIDE)
-		{
-			client.setMenuEntries(removeEntry(client.getMenuEntries(), menuEntry));
-		}
-		else if (matched.getAction() == ItemFilterRule.Action.SHOW)
+		if (matched != null && matched.getAction() == ItemFilterRule.Action.SHOW)
 		{
 			String cleanTarget = Text.removeTags(menuEntry.getTarget());
 			Color color = filterRuleService.styleFor(matched).getTextColor();
@@ -314,19 +304,6 @@ public class SupahSickLootFilterPlugin extends Plugin
 		}
 
 		return 1;
-	}
-
-	private MenuEntry[] removeEntry(MenuEntry[] entries, MenuEntry toRemove)
-	{
-		List<MenuEntry> filtered = new ArrayList<>();
-		for (MenuEntry entry : entries)
-		{
-			if (entry != toRemove)
-			{
-				filtered.add(entry);
-			}
-		}
-		return filtered.toArray(new MenuEntry[0]);
 	}
 
 	private Plugin findGroundItemsPlugin()
