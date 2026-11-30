@@ -1,5 +1,7 @@
 # Supah Sick Loot Filter
 
+<img width="800" alt="Screenshot 2026-11-30 154842" src="https://github.com/user-attachments/assets/e49f37bb-edda-4649-9389-81694bde454b" />
+
 A RuneLite plugin that filters and restyles ground item labels with your own rules.
 
 **Turn off RuneLite's built-in Ground Items plugin** when you use this one, or every label is drawn twice.
