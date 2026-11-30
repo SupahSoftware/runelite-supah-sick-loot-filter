@@ -5,19 +5,31 @@ switches off the built-in Ground Items plugin, then switches it back on when you
 
 ## Rules
 
-Open the sidebar panel (gold bag icon) and press **+** to add a rule. Each row has:
+Open the sidebar panel (gold bag icon). The **Rules** tab lists your rules in priority order: for each
+item, the first rule that matches decides how it looks. Drag a rule's **≡** handle to move it up or down.
+
+Press **+** and pick a rule type. New rules go on top.
+
+### Item name rules
 
 | Control | What it does |
 | --- | --- |
 | Item name | Which items the rule applies to (see matching below) |
 | `>=` / `<=` + number | Stack quantity condition, e.g. `coins >= 10000` |
-| `TINT` / `HIDE` | Recolor the label, or hide it (and its right-click menu entries) |
-| Color swatch | Tint color, used for the label and the menu entry |
-| ▾ | Opens more options for the rule |
-| X | Deletes the rule |
 
-When several rules match an item, the one added first wins. (The panel lists rules alphabetically, so that
-isn't always the top one shown.)
+### GE value rules
+
+| Control | What it does |
+| --- | --- |
+| `>=` / `<=` + number | Whole stack GE value (price x quantity), e.g. `>= 1000000` for anything worth 1m+ |
+
+### Common to both
+
+| Control | What it does |
+| --- | --- |
+| `SHOW` / `HIDE` | Draw the label in the rule's look, or hide it (and its right-click menu entries) |
+| Color swatch | Text color, used for the label and the menu entry (custom look only) |
+| ▾ | Opens more options for the rule |
 
 ### Name matching
 
@@ -29,11 +41,26 @@ isn't always the top one shown.)
 
 - **Combat level:** only apply the rule when your combat level is `>=` or `<=` a value. Leave it blank for any
   level. That way one filter can work across characters, e.g. highlight mithril on your alt but hide it on your main.
-- **Gradient:** blend the label from the tint color into a second color, left to right.
+- **Style:** `Custom` gives the rule its own look (below). Pick a predefined style instead and the rule uses
+  that, hiding its own color and look options.
+- **Gradient:** blend the label from the text color into a second color, left to right.
 - **Border:** draw a border around the label.
 - **Background:** fill a box behind the label. The color picker supports transparency.
+- **Delete rule.**
 
-The style options only show on `TINT` rules.
+Style options only show on `SHOW` rules.
+
+## Styles
+
+The **Styles** tab holds predefined looks (say, "Ultra rare") with a text color, gradient, border and
+background, plus a live preview. Any rule can use one, so changing the style restyles every rule that
+uses it. Deleting a style sends its rules back to their own custom look.
+
+## Hold Alt
+
+While you hold **Alt**, every ground item gets a label, including hidden ones (shown dimmed), and each
+label gets an **[edit]** box. Clicking it opens the panel on the rule that decided that item's look, with
+only that rule expanded. If no rule matched, it adds a new item name rule for that exact item at the top.
 
 ## Settings
 
