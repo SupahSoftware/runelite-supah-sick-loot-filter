@@ -123,7 +123,7 @@ public class RuleMatcherTest
 	public void levelMismatchFallsThroughToNextRule()
 	{
 		ItemFilterRule altOnly = rule("mithril", ItemFilterRule.Comparator.GREATER_THAN, 1);
-		altOnly.setAction(ItemFilterRule.Action.TINT);
+		altOnly.setAction(ItemFilterRule.Action.SHOW);
 		altOnly.setLevelComparator(ItemFilterRule.Comparator.LESS_THAN);
 		altOnly.setCombatLevel(40);
 		ItemFilterRule hideAll = rule("mithril", ItemFilterRule.Comparator.GREATER_THAN, 1);

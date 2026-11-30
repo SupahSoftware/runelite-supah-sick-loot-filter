@@ -164,7 +164,7 @@ public class SupahSickLootFilterPlugin extends Plugin
 		{
 			client.setMenuEntries(removeEntry(client.getMenuEntries(), menuEntry));
 		}
-		else if (matched.getAction() == ItemFilterRule.Action.TINT)
+		else if (matched.getAction() == ItemFilterRule.Action.SHOW)
 		{
 			String cleanTarget = Text.removeTags(menuEntry.getTarget());
 			menuEntry.setTarget(ColorUtil.wrapWithColorTag(cleanTarget, matched.getColor()));

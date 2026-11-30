@@ -40,7 +40,6 @@ public class FilterRuleService
 			lastRulesJson = json;
 			if (!json.isEmpty())
 			{
-				json = json.replace("\"HIGHLIGHT\"", "\"TINT\"");
 				List<ItemFilterRule> loaded = gson.fromJson(json, RULES_TYPE);
 				cachedRules = loaded != null ? loaded : new ArrayList<>();
 			}

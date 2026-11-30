@@ -24,11 +24,11 @@ public class LabelStyle
 
 	/**
 	 * Resolves the style for an item given the rule it matched (may be null).
-	 * Only TINT rules change the look; anything else gets the default white label.
+	 * Only SHOW rules change the look; anything else gets the default white label.
 	 */
 	public static LabelStyle forRule(ItemFilterRule rule)
 	{
-		if (rule == null || rule.getAction() != ItemFilterRule.Action.TINT)
+		if (rule == null || rule.getAction() != ItemFilterRule.Action.SHOW)
 		{
 			return DEFAULT;
 		}

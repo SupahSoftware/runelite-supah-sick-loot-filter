@@ -320,10 +320,10 @@ public class SupahSickLootFilterPanel extends PluginPanel
 		colorButton.setMinimumSize(new Dimension(18, 18));
 		colorButton.setBorder(BorderFactory.createEmptyBorder());
 		colorButton.setFocusPainted(false);
-		colorButton.setVisible(rule.getAction() == ItemFilterRule.Action.TINT);
+		colorButton.setVisible(rule.getAction() == ItemFilterRule.Action.SHOW);
 		colorButton.addActionListener(e ->
 		{
-			Color chosen = JColorChooser.showDialog(rowPanel, "Tint Color", rule.getColor());
+			Color chosen = JColorChooser.showDialog(rowPanel, "Text Color", rule.getColor());
 			if (chosen != null)
 			{
 				rule.setColor(chosen);
@@ -342,15 +342,15 @@ public class SupahSickLootFilterPanel extends PluginPanel
 		{
 			if (rule.getAction() == ItemFilterRule.Action.HIDE)
 			{
-				rule.setAction(ItemFilterRule.Action.TINT);
+				rule.setAction(ItemFilterRule.Action.SHOW);
 			}
 			else
 			{
 				rule.setAction(ItemFilterRule.Action.HIDE);
 			}
 			actionBtn.setText(rule.getAction().name());
-			colorButton.setVisible(rule.getAction() == ItemFilterRule.Action.TINT);
-			styleOptions.setVisible(rule.getAction() == ItemFilterRule.Action.TINT);
+			colorButton.setVisible(rule.getAction() == ItemFilterRule.Action.SHOW);
+			styleOptions.setVisible(rule.getAction() == ItemFilterRule.Action.SHOW);
 			wrapper.revalidate();
 			saveRules();
 		});
@@ -443,11 +443,11 @@ public class SupahSickLootFilterPanel extends PluginPanel
 		levelRow.add(levelField);
 		panel.add(levelRow);
 
-		// Style options, only meaningful for TINT rules
+		// Style options, only meaningful for SHOW rules
 		JPanel styleOptions = new JPanel();
 		styleOptions.setLayout(new BoxLayout(styleOptions, BoxLayout.Y_AXIS));
 		styleOptions.setOpaque(false);
-		styleOptions.setVisible(rule.getAction() == ItemFilterRule.Action.TINT);
+		styleOptions.setVisible(rule.getAction() == ItemFilterRule.Action.SHOW);
 
 		styleOptions.add(toggleWithColor("Gradient", rule.isGradient(), rule::setGradient,
 			rule.getGradientEndColor(), c -> rule.setGradientRgb(c.getRGB() & 0xFFFFFF), false,
@@ -583,7 +583,6 @@ public class SupahSickLootFilterPanel extends PluginPanel
 		String json = configManager.getConfiguration(SupahSickLootFilterConfig.CONFIG_GROUP, SupahSickLootFilterConfig.RULES_KEY);
 		if (json != null && !json.isEmpty())
 		{
-			json = json.replace("\"HIGHLIGHT\"", "\"TINT\"");
 			List<ItemFilterRule> loaded = gson.fromJson(json, RULES_TYPE);
 			if (loaded != null)
 			{

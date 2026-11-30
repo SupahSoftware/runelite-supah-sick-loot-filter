@@ -1,5 +1,6 @@
 package com.example;
 
+import com.google.gson.annotations.SerializedName;
 import java.awt.Color;
 import lombok.AllArgsConstructor;
 import lombok.Data;
@@ -13,7 +14,7 @@ public class ItemFilterRule
 	private String itemName = "";
 	private Comparator comparator = Comparator.GREATER_THAN;
 	private int quantity = 1;
-	private Action action = Action.TINT;
+	private Action action = Action.SHOW;
 	private int colorR = 255;
 	private int colorG = 255;
 	private int colorB = 0;
@@ -22,7 +23,7 @@ public class ItemFilterRule
 	private Comparator levelComparator = Comparator.GREATER_THAN;
 	private int combatLevel = 0;
 
-	// Label styling, only used by TINT rules. Colors are packed RGB (ARGB for background).
+	// Label styling, only used by SHOW rules. Colors are packed RGB (ARGB for background).
 	private boolean gradient = false;
 	private int gradientRgb = 0xFF8000;
 	private boolean border = false;
@@ -79,6 +80,8 @@ public class ItemFilterRule
 	public enum Action
 	{
 		HIDE,
-		TINT
+		// Older saves used TINT (and before that HIGHLIGHT) for this action.
+		@SerializedName(value = "SHOW", alternate = {"TINT", "HIGHLIGHT"})
+		SHOW
 	}
 }

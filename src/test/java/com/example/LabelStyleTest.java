@@ -29,7 +29,7 @@ public class LabelStyleTest
 	}
 
 	@Test
-	public void plainTintRuleIsFlatWithNoBox()
+	public void plainShowRuleIsFlatWithNoBox()
 	{
 		ItemFilterRule rule = new ItemFilterRule();
 		rule.setColor(Color.RED);
@@ -60,6 +60,15 @@ public class LabelStyleTest
 	}
 
 	@Test
+	public void legacyActionNamesLoadAsShowAndSaveAsShow()
+	{
+		Gson gson = new Gson();
+		assertEquals(ItemFilterRule.Action.SHOW, gson.fromJson("{\"action\":\"HIGHLIGHT\"}", ItemFilterRule.class).getAction());
+		assertEquals(ItemFilterRule.Action.HIDE, gson.fromJson("{\"action\":\"HIDE\"}", ItemFilterRule.class).getAction());
+		assertTrue(gson.toJson(new ItemFilterRule()).contains("\"action\":\"SHOW\""));
+	}
+
+	@Test
 	public void oldSavedRulesLoadWithNewFieldsOff()
 	{
 		String oldJson = "{\"itemName\":\"Coins\",\"comparator\":\"GREATER_THAN\",\"quantity\":5,"
@@ -67,6 +76,7 @@ public class LabelStyleTest
 		ItemFilterRule rule = new Gson().fromJson(oldJson, ItemFilterRule.class);
 
 		assertEquals("Coins", rule.getItemName());
+		assertEquals(ItemFilterRule.Action.SHOW, rule.getAction());
 		assertEquals(0, rule.getCombatLevel());
 		assertEquals(ItemFilterRule.Comparator.GREATER_THAN, rule.getLevelComparator());
 		assertFalse(rule.isGradient());
