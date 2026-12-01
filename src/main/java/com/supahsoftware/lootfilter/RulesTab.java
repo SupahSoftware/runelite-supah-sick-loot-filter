@@ -77,7 +77,7 @@ class RulesTab extends JPanel implements RuleRow.Listener
 	}
 
 	/**
-	 * Opens the rule behind an [edit] click (or a new rule for the item), collapsing everything else.
+	 * Opens the rule behind an edit click (or a new rule for the item), collapsing everything else.
 	 */
 	void editRuleFor(ItemFilterRule matched, String itemName)
 	{
@@ -192,7 +192,7 @@ class RulesTab extends JPanel implements RuleRow.Listener
 	{
 		SwingUtilities.invokeLater(() ->
 		{
-			// [edit] opens the sidebar in the same moment, so force layout first; otherwise
+			// edit opens the sidebar in the same moment, so force layout first; otherwise
 			// the row may still have zero size and the scroll lands in the wrong place.
 			Container root = SwingUtilities.getRootPane(this);
 			if (root != null)

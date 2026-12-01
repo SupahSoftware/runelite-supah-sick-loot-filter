@@ -10,7 +10,7 @@ import net.runelite.client.input.MouseAdapter;
 import net.runelite.client.input.MouseManager;
 
 /**
- * Holding Alt puts the overlay in edit mode; clicking an [edit] box hands its hitbox to a callback
+ * Holding Alt puts the overlay in edit mode; clicking an edit box hands its hitbox to a callback
  * (on the Swing thread) and keeps the click from reaching the game.
  */
 class EditModeInput
@@ -74,7 +74,7 @@ class EditModeInput
 
 	private final MouseAdapter clickListener = new MouseAdapter()
 	{
-		// A press on an [edit] box swallows its release too, and the release hands off to the
+		// A press on an edit box swallows its release too, and the release hands off to the
 		// click event (which only fires if the mouse didn't move in between).
 		private boolean swallowRelease;
 		private boolean swallowClick;

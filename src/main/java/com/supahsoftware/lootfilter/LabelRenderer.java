@@ -12,7 +12,7 @@ import java.awt.Rectangle;
  */
 public final class LabelRenderer
 {
-	public static final String EDIT_TEXT = "[edit]";
+	public static final String EDIT_TEXT = "edit";
 	private static final Color EDIT_BACKGROUND = new Color(20, 20, 20, 200);
 	private static final Color EDIT_BORDER = new Color(255, 200, 0);
 	private static final Color EDIT_TEXT_COLOR = new Color(255, 200, 0);
@@ -90,7 +90,7 @@ public final class LabelRenderer
 	}
 
 	/**
-	 * Draws the [edit] box to the right of a label box. Returns its bounds (the click target).
+	 * Draws the edit box to the right of a label box. Returns its bounds (the click target).
 	 */
 	public static Rectangle drawEditBox(Graphics2D graphics, Rectangle labelBox, int baselineY, LabelPadding padding)
 	{

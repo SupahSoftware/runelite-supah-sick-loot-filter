@@ -23,7 +23,7 @@ public final class RuleEditing
 	}
 
 	/**
-	 * What [edit] on a ground item should open: the rule that decided its look if there is one
+	 * What edit on a ground item should open: the rule that decided its look if there is one
 	 * (and it still exists), otherwise a brand new item name rule for exactly that item. Items that
 	 * only hit the Default rule get a new rule too, since editing Default would restyle everything.
 	 */

@@ -4,7 +4,7 @@ import java.awt.Rectangle;
 import lombok.Value;
 
 /**
- * A clickable [edit] box drawn this frame, and what clicking it should open.
+ * A clickable edit box drawn this frame, and what clicking it should open.
  */
 @Value
 public class EditHitbox

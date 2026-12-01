@@ -30,11 +30,11 @@ class SupahSickLootFilterOverlay extends Overlay
 	private final FilterRuleService filterRuleService;
 	private final GroundItemLookup groundItemLookup;
 
-	/** While true, hidden items are shown too and every label gets an [edit] box. */
+	/** While true, hidden items are shown too and every label gets an edit box. */
 	@Setter
 	private volatile boolean altHeld;
 
-	/** [edit] boxes drawn in the last frame, swapped in whole each frame. */
+	/** edit boxes drawn in the last frame, swapped in whole each frame. */
 	private volatile List<EditHitbox> editHitboxes = Collections.emptyList();
 
 	@Inject
@@ -50,7 +50,7 @@ class SupahSickLootFilterOverlay extends Overlay
 	}
 
 	/**
-	 * The [edit] box under a canvas point, if one was drawn there last frame.
+	 * The edit box under a canvas point, if one was drawn there last frame.
 	 */
 	EditHitbox findEditHitbox(java.awt.Point point)
 	{
@@ -100,7 +100,7 @@ class SupahSickLootFilterOverlay extends Overlay
 
 	/**
 	 * Draws one tile's labels stacked upwards. In edit mode (Alt held) hidden items are drawn
-	 * too and each label gets an [edit] box, recorded in hitboxes.
+	 * too and each label gets an edit box, recorded in hitboxes.
 	 */
 	private void renderTile(Graphics2D graphics, Tile tile, FrameState frame, List<EditHitbox> hitboxes)
 	{

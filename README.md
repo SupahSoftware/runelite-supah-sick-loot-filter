@@ -74,7 +74,7 @@ can be recolored but not renamed or deleted.
 ## Hold Alt
 
 While you hold **Alt**, every ground item gets a label, including hidden ones (shown dimmed), and each
-label gets an **[edit]** box. Clicking it opens the panel on the rule that decided that item's look, with
+label gets an **edit** box. Clicking it opens the panel on the rule that decided that item's look, with
 only that rule expanded. If only the Default rule matched, it adds a new item name rule for that exact
 item at the top.
 

@@ -7,7 +7,7 @@ import java.awt.Rectangle;
  */
 public final class LabelLayout
 {
-	/** Horizontal gap between a label's box and whatever sits right of it (timer, [edit] box). */
+	/** Horizontal gap between a label's box and whatever sits right of it (timer, edit box). */
 	public static final int EDIT_GAP = 3;
 
 	private LabelLayout()
@@ -52,7 +52,7 @@ public final class LabelLayout
 	}
 
 	/**
-	 * The [edit] box sits just right of the label box (or of whatever follows it), same height.
+	 * The edit box sits just right of the label box (or of whatever follows it), same height.
 	 */
 	public static Rectangle editBoxBounds(Rectangle labelBox, int editTextWidth, LabelPadding padding)
 	{

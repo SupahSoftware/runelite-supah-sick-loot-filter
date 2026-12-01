@@ -61,7 +61,7 @@ public class SupahSickLootFilterPanel extends PluginPanel
 	}
 
 	/**
-	 * Called from the in-game [edit] button.
+	 * Called from the in-game edit button.
 	 */
 	public void editRuleFor(ItemFilterRule matched, String itemName)
 	{
