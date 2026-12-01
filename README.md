@@ -82,6 +82,8 @@ In the plugin's config:
 
 - **Enable Filter:** turns the filter on and off.
 - **Stack spacing:** extra pixels between labels when several items share a tile.
+- **Show despawn timer:** shows the seconds left before each item disappears next to its label, e.g.
+  `Shrimps 35s`. Items that never despawn (world spawns) get no timer.
 
 ## Development
 

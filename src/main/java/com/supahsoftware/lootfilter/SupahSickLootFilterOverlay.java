@@ -128,6 +128,15 @@ class SupahSickLootFilterOverlay extends Overlay
 			LabelStyle style = hidden ? LabelStyle.HIDDEN : filterRuleService.styleFor(rule);
 			Rectangle labelBox = LabelRenderer.drawLabel(graphics, base.getX(), textY, text, style);
 
+			if (config.showDespawnTimer())
+			{
+				int seconds = DespawnTimer.secondsLeft(tileItem.getDespawnTime(), client.getTickCount());
+				if (seconds > 0)
+				{
+					labelBox = LabelRenderer.drawTimer(graphics, labelBox, textY, DespawnTimer.label(seconds));
+				}
+			}
+
 			if (editMode)
 			{
 				Rectangle editBox = LabelRenderer.drawEditBox(graphics, labelBox, textY);

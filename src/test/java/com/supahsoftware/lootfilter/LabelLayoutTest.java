@@ -49,6 +49,19 @@ public class LabelLayoutTest
 	}
 
 	@Test
+	public void timerSitsRightOfLabelAndEditBoxFollowsIt()
+	{
+		Rectangle label = new Rectangle(10, 20, 50, 17);
+		Rectangle timer = LabelLayout.timerBounds(label, 15);
+		assertEquals(60 + LabelLayout.EDIT_GAP, timer.x);
+		assertEquals(20, timer.y);
+		assertEquals(17, timer.height);
+
+		Rectangle edit = LabelLayout.editBoxBounds(label.union(timer), 24);
+		assertEquals(timer.x + timer.width + LabelLayout.EDIT_GAP, edit.x);
+	}
+
+	@Test
 	public void negativeSpacingIsTreatedAsZero()
 	{
 		assertEquals(LabelLayout.stackOffset(2, 12, 0), LabelLayout.stackOffset(2, 12, -4));

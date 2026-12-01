@@ -16,6 +16,7 @@ public final class LabelRenderer
 	private static final Color EDIT_BACKGROUND = new Color(20, 20, 20, 200);
 	private static final Color EDIT_BORDER = new Color(255, 200, 0);
 	private static final Color EDIT_TEXT_COLOR = new Color(255, 200, 0);
+	private static final Color TIMER_COLOR = new Color(220, 220, 220);
 
 	private LabelRenderer()
 	{
@@ -57,6 +58,20 @@ public final class LabelRenderer
 		graphics.setPaint(previous);
 
 		return box;
+	}
+
+	/**
+	 * Draws the despawn timer (e.g. "35s") just right of a label box. Returns the label box
+	 * widened to cover the timer, so anything drawn after it lands further right.
+	 */
+	public static Rectangle drawTimer(Graphics2D graphics, Rectangle labelBox, int baselineY, String text)
+	{
+		Rectangle timer = LabelLayout.timerBounds(labelBox, graphics.getFontMetrics().stringWidth(text));
+		graphics.setColor(Color.BLACK);
+		graphics.drawString(text, timer.x + 1, baselineY + 1);
+		graphics.setColor(TIMER_COLOR);
+		graphics.drawString(text, timer.x, baselineY);
+		return labelBox.union(timer);
 	}
 
 	/**

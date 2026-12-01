@@ -36,4 +36,15 @@ public interface SupahSickLootFilterConfig extends Config
 	{
 		return 1;
 	}
+
+	@ConfigItem(
+		keyName = "showDespawnTimer",
+		name = "Show despawn timer",
+		description = "Show the seconds left before each item disappears, next to its label",
+		position = 2
+	)
+	default boolean showDespawnTimer()
+	{
+		return false;
+	}
 }

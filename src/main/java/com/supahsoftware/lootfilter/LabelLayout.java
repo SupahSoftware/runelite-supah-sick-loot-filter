@@ -47,7 +47,15 @@ public final class LabelLayout
 	public static final int EDIT_GAP = 3;
 
 	/**
-	 * The [edit] box sits just right of the label box, same height.
+	 * The despawn timer text sits just right of the label box, sharing its height.
+	 */
+	public static Rectangle timerBounds(Rectangle labelBox, int timerTextWidth)
+	{
+		return new Rectangle(labelBox.x + labelBox.width + EDIT_GAP, labelBox.y, timerTextWidth, labelBox.height);
+	}
+
+	/**
+	 * The [edit] box sits just right of the label box (or of whatever follows it), same height.
 	 */
 	public static Rectangle editBoxBounds(Rectangle labelBox, int editTextWidth)
 	{

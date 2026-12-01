@@ -5,10 +5,9 @@ import java.awt.CardLayout;
 import java.awt.Color;
 import java.awt.GridLayout;
 import javax.swing.BorderFactory;
-import javax.swing.ButtonGroup;
 import javax.swing.JLabel;
 import javax.swing.JPanel;
-import javax.swing.JToggleButton;
+import javax.swing.JButton;
 import javax.swing.border.EmptyBorder;
 import net.runelite.client.ui.ColorScheme;
 import net.runelite.client.ui.PluginPanel;
@@ -26,8 +25,8 @@ public class SupahSickLootFilterPanel extends PluginPanel
 	private final StylesTab stylesTab;
 	private final CardLayout cards = new CardLayout();
 	private final JPanel cardPanel = new JPanel(cards);
-	private final JToggleButton rulesButton = tabButton(RULES);
-	private final JToggleButton stylesButton = tabButton(STYLES);
+	private final JButton rulesButton = tabButton(RULES);
+	private final JButton stylesButton = tabButton(STYLES);
 	private final JLabel groundItemsWarning = buildGroundItemsWarning();
 
 	public SupahSickLootFilterPanel(FilterRuleService service, ColorPickerManager pickers)
@@ -42,9 +41,6 @@ public class SupahSickLootFilterPanel extends PluginPanel
 		JPanel tabBar = new JPanel(new GridLayout(1, 2, 4, 0));
 		tabBar.setBackground(ColorScheme.DARK_GRAY_COLOR);
 		tabBar.setBorder(new EmptyBorder(0, 0, 8, 0));
-		ButtonGroup group = new ButtonGroup();
-		group.add(rulesButton);
-		group.add(stylesButton);
 		tabBar.add(rulesButton);
 		tabBar.add(stylesButton);
 		rulesButton.addActionListener(e -> showTab(RULES));
@@ -90,18 +86,18 @@ public class SupahSickLootFilterPanel extends PluginPanel
 	private void showTab(String name)
 	{
 		cards.show(cardPanel, name);
-		rulesButton.setSelected(RULES.equals(name));
-		stylesButton.setSelected(STYLES.equals(name));
-		updateTabColors();
+		styleTab(rulesButton, RULES.equals(name));
+		styleTab(stylesButton, STYLES.equals(name));
 	}
 
-	private void updateTabColors()
+	/**
+	 * Plain buttons rather than toggle buttons: the look and feel forces white text on selected
+	 * toggle buttons, which is hard to read on orange.
+	 */
+	private static void styleTab(JButton button, boolean selected)
 	{
-		for (JToggleButton button : new JToggleButton[]{rulesButton, stylesButton})
-		{
-			button.setBackground(button.isSelected() ? ColorScheme.BRAND_ORANGE : ColorScheme.DARKER_GRAY_COLOR);
-			button.setForeground(button.isSelected() ? Color.BLACK : Color.LIGHT_GRAY);
-		}
+		button.setBackground(selected ? ColorScheme.BRAND_ORANGE : ColorScheme.DARKER_GRAY_COLOR);
+		button.setForeground(selected ? ColorScheme.DARKER_GRAY_COLOR : Color.LIGHT_GRAY);
 	}
 
 	private static JLabel buildGroundItemsWarning()
@@ -118,9 +114,9 @@ public class SupahSickLootFilterPanel extends PluginPanel
 		return label;
 	}
 
-	private static JToggleButton tabButton(String text)
+	private static JButton tabButton(String text)
 	{
-		JToggleButton button = new JToggleButton(text);
+		JButton button = new JButton(text);
 		button.setFocusPainted(false);
 		button.setBorder(BorderFactory.createEmptyBorder(4, 0, 4, 0));
 		return button;
