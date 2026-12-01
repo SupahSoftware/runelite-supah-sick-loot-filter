@@ -14,6 +14,11 @@ item, the first rule that matches decides how it looks. Drag a rule's **≡** ha
 
 Press **+** and pick a rule type. New rules go on top.
 
+The **Default** rule always sits at the bottom and decides the look of every item no other rule matched.
+Out of the box it uses the Default style (white text in a white border). You can change its style or set
+it to `HIDE` to hide everything you haven't made a rule for, but it can't be moved or deleted. It never
+recolors right-click menu entries.
+
 ### Item name rules
 
 | Control | What it does |
@@ -47,9 +52,12 @@ Press **+** and pick a rule type. New rules go on top.
   level. That way one filter can work across characters, e.g. highlight mithril on your alt but hide it on your main.
 - **Style:** `Custom` gives the rule its own look (below). Pick a predefined style instead and the rule uses
   that, hiding its own color and look options.
-- **Gradient:** blend the label from the text color into a second color, left to right.
+- **Gradient:** blend the label from the text color into a second color, left to right. A border
+  follows the same gradient.
 - **Border:** draw a border around the label.
-- **Background:** fill a box behind the label. The color picker supports transparency.
+- **Background:** fill a box behind the label, with an opacity slider.
+
+Color pickers remember your recently used colors, even after a client restart.
 - **Delete rule.**
 
 Style options only show on `SHOW` rules.
@@ -58,13 +66,15 @@ Style options only show on `SHOW` rules.
 
 The **Styles** tab holds predefined looks (say, "Ultra rare") with a text color, gradient, border and
 background, plus a live preview. Any rule can use one, so changing the style restyles every rule that
-uses it. Deleting a style sends its rules back to their own custom look.
+uses it. Deleting a style sends its rules back to their own custom look. The built-in **Default** style
+can be recolored but not renamed or deleted.
 
 ## Hold Alt
 
 While you hold **Alt**, every ground item gets a label, including hidden ones (shown dimmed), and each
 label gets an **[edit]** box. Clicking it opens the panel on the rule that decided that item's look, with
-only that rule expanded. If no rule matched, it adds a new item name rule for that exact item at the top.
+only that rule expanded. If only the Default rule matched, it adds a new item name rule for that exact
+item at the top.
 
 ## Settings
 

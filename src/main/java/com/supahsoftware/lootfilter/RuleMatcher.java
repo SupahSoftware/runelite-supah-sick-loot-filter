@@ -28,6 +28,11 @@ public final class RuleMatcher
 
 	static boolean matches(ItemFilterRule rule, GroundItem item)
 	{
+		if (rule.isDefaultRule())
+		{
+			return true;
+		}
+
 		boolean conditionMet;
 		if (rule.getType() == ItemFilterRule.RuleType.GE_VALUE)
 		{

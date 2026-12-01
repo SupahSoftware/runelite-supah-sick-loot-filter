@@ -45,6 +45,15 @@ public class FilterRuleService
 		rules.addAll(loadedRules);
 		styles.clear();
 		styles.addAll(loadedStyles);
+		ensureDefaults();
+	}
+
+	/**
+	 * Puts the Default style and Default rule back in place (the rule always last).
+	 */
+	public void ensureDefaults()
+	{
+		DefaultEntries.ensure(rules, styles);
 	}
 
 	public void save()
@@ -73,6 +82,10 @@ public class FilterRuleService
 	 */
 	public void deleteStyle(LabelStylePreset style)
 	{
+		if (style.isDefaultStyle())
+		{
+			return;
+		}
 		styles.remove(style);
 		for (ItemFilterRule rule : rules)
 		{

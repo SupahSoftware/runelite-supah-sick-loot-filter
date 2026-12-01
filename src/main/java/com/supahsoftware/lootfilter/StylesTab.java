@@ -19,6 +19,7 @@ import javax.swing.JTextField;
 import javax.swing.border.EmptyBorder;
 import net.runelite.client.ui.ColorScheme;
 import net.runelite.client.ui.FontManager;
+import net.runelite.client.ui.components.colorpicker.ColorPickerManager;
 
 /**
  * Predefined label styles that rules can share.
@@ -26,13 +27,15 @@ import net.runelite.client.ui.FontManager;
 class StylesTab extends JPanel
 {
 	private final FilterRuleService service;
+	private final ColorPickerManager pickers;
 	/** Rule rows list the styles in their pickers, so they rebuild when styles change. */
 	private final Runnable onStylesChanged;
 	private final JPanel listPanel = new JPanel();
 
-	StylesTab(FilterRuleService service, Runnable onStylesChanged)
+	StylesTab(FilterRuleService service, ColorPickerManager pickers, Runnable onStylesChanged)
 	{
 		this.service = service;
+		this.pickers = pickers;
 		this.onStylesChanged = onStylesChanged;
 
 		setLayout(new BorderLayout());
@@ -62,10 +65,10 @@ class StylesTab extends JPanel
 			listPanel.add(PanelUi.vgap(3));
 			listPanel.add(buildStyleCard(style));
 		}
-		if (service.getStyles().isEmpty())
+		if (service.getStyles().size() == 1)
 		{
 			listPanel.add(PanelUi.vgap(6));
-			listPanel.add(PanelUi.hint("No styles yet. Press + to add one,"));
+			listPanel.add(PanelUi.hint("Press + to add your own style,"));
 			listPanel.add(PanelUi.hint("e.g. \"Ultra rare\"."));
 		}
 		listPanel.add(Box.createVerticalGlue());
@@ -133,22 +136,31 @@ class StylesTab extends JPanel
 			PanelUi.focusLater(nameField);
 		}
 
-		JButton deleteButton = PanelUi.flatButton("X", new Color(200, 80, 80), "Delete this style");
-		PanelUi.fixSize(deleteButton, 14, 18);
-		deleteButton.addActionListener(e -> deleteStyle(style));
-
 		JPanel nameRow = new JPanel();
 		nameRow.setLayout(new BoxLayout(nameRow, BoxLayout.X_AXIS));
 		nameRow.setOpaque(false);
 		nameRow.setAlignmentX(Component.LEFT_ALIGNMENT);
 		nameRow.add(nameField);
-		nameRow.add(Box.createRigidArea(new Dimension(4, 0)));
-		nameRow.add(deleteButton);
+
+		if (style.isDefaultStyle())
+		{
+			// Permanent: colors can change, but it keeps its name and can't be deleted
+			nameField.setEditable(false);
+			nameField.setToolTipText("The built-in style. Change its colors, but it can't be renamed or deleted.");
+		}
+		else
+		{
+			JButton deleteButton = PanelUi.flatButton("X", new Color(200, 80, 80), "Delete this style");
+			PanelUi.fixSize(deleteButton, 14, 18);
+			deleteButton.addActionListener(e -> deleteStyle(style));
+			nameRow.add(Box.createRigidArea(new Dimension(4, 0)));
+			nameRow.add(deleteButton);
+		}
 
 		card.add(nameRow);
 		card.add(PanelUi.vgap(4));
 		card.add(preview);
-		card.add(PanelUi.styleEditor(style, true, () ->
+		card.add(PanelUi.styleEditor(style, true, pickers, () ->
 		{
 			preview.repaint();
 			service.save();
@@ -162,7 +174,7 @@ class StylesTab extends JPanel
 	private static class StylePreview extends JComponent
 	{
 		private static final Color GROUND = new Color(64, 58, 44);
-		private static final int HEIGHT = 26;
+		private static final int HEIGHT = 30;
 		private final LabelStylePreset style;
 
 		StylePreview(LabelStylePreset style)

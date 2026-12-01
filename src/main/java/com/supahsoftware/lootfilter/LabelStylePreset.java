@@ -12,6 +12,10 @@ import lombok.NoArgsConstructor;
 @NoArgsConstructor
 public class LabelStylePreset implements StyleSource
 {
+	/** Id of the permanent "Default" style: white text in a white border. */
+	public static final String DEFAULT_ID = "default";
+	public static final String DEFAULT_NAME = "Default";
+
 	private String id = UUID.randomUUID().toString();
 	private String name = "";
 	private int colorRgb = 0xFFFF00;
@@ -21,6 +25,22 @@ public class LabelStylePreset implements StyleSource
 	private int borderRgb = 0xFFFFFF;
 	private boolean background = false;
 	private int backgroundArgb = 0x96000000;
+
+	public static LabelStylePreset createDefault()
+	{
+		LabelStylePreset style = new LabelStylePreset();
+		style.setId(DEFAULT_ID);
+		style.setName(DEFAULT_NAME);
+		style.setColorRgb(0xFFFFFF);
+		style.setBorder(true);
+		style.setBorderRgb(0xFFFFFF);
+		return style;
+	}
+
+	public boolean isDefaultStyle()
+	{
+		return DEFAULT_ID.equals(id);
+	}
 
 	@Override
 	public Color getColor()

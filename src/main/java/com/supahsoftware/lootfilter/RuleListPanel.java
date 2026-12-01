@@ -51,7 +51,10 @@ class RuleListPanel extends JPanel
 		add(PanelUi.vgap(3));
 		add(row);
 		rows.add(row);
-		makeDragHandle(row.getDragHandle(), row.getRule());
+		if (!row.getRule().isDefaultRule())
+		{
+			makeDragHandle(row.getDragHandle(), row.getRule());
+		}
 	}
 
 	void finishRows()

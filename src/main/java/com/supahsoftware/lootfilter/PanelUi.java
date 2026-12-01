@@ -1,22 +1,26 @@
 package com.supahsoftware.lootfilter;
 
+import java.awt.BasicStroke;
 import java.awt.BorderLayout;
 import java.awt.Color;
 import java.awt.Component;
 import java.awt.Dimension;
 import java.awt.Graphics;
+import java.awt.Graphics2D;
 import java.awt.Insets;
 import java.awt.LayoutManager;
+import java.awt.RenderingHints;
 import java.util.function.Consumer;
 import javax.swing.BorderFactory;
 import javax.swing.Box;
 import javax.swing.BoxLayout;
+import javax.swing.Icon;
 import javax.swing.JButton;
 import javax.swing.JCheckBox;
-import javax.swing.JColorChooser;
 import javax.swing.JComponent;
 import javax.swing.JLabel;
 import javax.swing.JPanel;
+import javax.swing.JSlider;
 import javax.swing.JTextField;
 import javax.swing.SwingUtilities;
 import javax.swing.border.EmptyBorder;
@@ -27,6 +31,8 @@ import javax.swing.text.AttributeSet;
 import javax.swing.text.BadLocationException;
 import javax.swing.text.DocumentFilter;
 import net.runelite.client.ui.ColorScheme;
+import net.runelite.client.ui.components.colorpicker.ColorPickerManager;
+import net.runelite.client.ui.components.colorpicker.RuneliteColorPicker;
 
 /**
  * Small shared Swing building blocks for the sidebar panel.
@@ -180,23 +186,49 @@ final class PanelUi
 		return btn;
 	}
 
-	static JButton colorSwatch(Color color, String title, boolean allowAlpha, Consumer<Color> onChosen)
+	/**
+	 * A color button that opens RuneLite's own color picker, which remembers recently used
+	 * colors across pickers and client restarts. Colors are opaque; transparency is a slider.
+	 */
+	static JButton colorSwatch(Color color, String title, ColorPickerManager pickers, Consumer<Color> onChosen)
 	{
 		JButton swatch = new JButton();
-		swatch.setBackground(color);
+		swatch.setBackground(opaque(color));
 		fixSize(swatch, 18, 18);
 		swatch.setBorder(BorderFactory.createLineBorder(Color.GRAY));
 		swatch.setFocusPainted(false);
 		swatch.addActionListener(e ->
 		{
-			Color chosen = JColorChooser.showDialog(swatch, title, swatch.getBackground(), allowAlpha);
-			if (chosen != null)
+			RuneliteColorPicker picker = pickers.create(swatch, swatch.getBackground(), title, true);
+			picker.setOnColorChange(chosen ->
 			{
 				swatch.setBackground(chosen);
 				onChosen.accept(chosen);
-			}
+			});
+			picker.setLocationRelativeTo(swatch);
+			picker.setVisible(true);
 		});
 		return swatch;
+	}
+
+	private static Color opaque(Color color)
+	{
+		return new Color(color.getRGB() & 0xFFFFFF);
+	}
+
+	/**
+	 * A checkbox with a clearly outlined box, since the default look nearly vanishes on the dark sidebar.
+	 */
+	static JCheckBox checkBox(boolean selected, String tooltip)
+	{
+		JCheckBox checkBox = new JCheckBox();
+		checkBox.setSelected(selected);
+		checkBox.setOpaque(false);
+		checkBox.setToolTipText(tooltip);
+		checkBox.setIcon(new CheckIcon(false));
+		checkBox.setSelectedIcon(new CheckIcon(true));
+		checkBox.setRolloverEnabled(false);
+		return checkBox;
 	}
 
 	static JLabel hint(String text)
@@ -229,7 +261,7 @@ final class PanelUi
 	/**
 	 * Editor for gradient, border and background (and optionally the text color) of any style source.
 	 */
-	static JPanel styleEditor(StyleSource source, boolean includeTextColor, Runnable onChange)
+	static JPanel styleEditor(StyleSource source, boolean includeTextColor, ColorPickerManager pickers, Runnable onChange)
 	{
 		JPanel panel = new JPanel();
 		panel.setLayout(new BoxLayout(panel, BoxLayout.Y_AXIS));
@@ -239,7 +271,7 @@ final class PanelUi
 		if (includeTextColor)
 		{
 			JPanel row = optionRow("Text color");
-			row.add(colorSwatch(source.getColor(), "Text Color", false, c ->
+			row.add(colorSwatch(source.getColor(), "Text Color", pickers, c ->
 			{
 				source.setColor(c);
 				onChange.run();
@@ -248,45 +280,87 @@ final class PanelUi
 		}
 
 		panel.add(toggleWithColor("Gradient", source.isGradient(), source::setGradient,
-			source.getGradientEndColor(), c -> source.setGradientRgb(c.getRGB() & 0xFFFFFF), false,
-			"Blend the label from the text color into this color", onChange));
+			source.getGradientEndColor(), c -> source.setGradientRgb(c.getRGB() & 0xFFFFFF), pickers,
+			"Blend the label (and its border) from the text color into this color", onChange, null));
 		panel.add(toggleWithColor("Border", source.isBorder(), source::setBorder,
-			source.getBorderColor(), c -> source.setBorderRgb(c.getRGB() & 0xFFFFFF), false,
-			"Draw a border around the label", onChange));
+			source.getBorderColor(), c -> source.setBorderRgb(c.getRGB() & 0xFFFFFF), pickers,
+			"Draw a border around the label. With a gradient on, the border follows the gradient.", onChange, null));
+
+		JPanel opacityRow = opacityRow(source, onChange);
 		panel.add(toggleWithColor("Background", source.isBackground(), source::setBackground,
-			source.getBackgroundColor(), c -> source.setBackgroundArgb(c.getRGB()), true,
-			"Fill a box behind the label (supports transparency)", onChange));
+			source.getBackgroundColor(),
+			c -> source.setBackgroundArgb(Opacity.keepAlpha(source.getBackgroundColor().getRGB(), c.getRGB())), pickers,
+			"Fill a box behind the label", onChange, opacityRow));
+		panel.add(opacityRow);
 		return panel;
 	}
 
+	/**
+	 * A checkbox and color swatch. {@code dependent}, if given, is only shown while the box is ticked.
+	 */
 	private static JPanel toggleWithColor(String label, boolean enabled, Consumer<Boolean> setEnabled,
-		Color color, Consumer<Color> setColor, boolean allowAlpha, String tooltip, Runnable onChange)
+		Color color, Consumer<Color> setColor, ColorPickerManager pickers, String tooltip, Runnable onChange,
+		JComponent dependent)
 	{
 		JPanel row = optionRow(label);
 		row.setToolTipText(tooltip);
 
-		JCheckBox checkBox = new JCheckBox();
-		checkBox.setSelected(enabled);
-		checkBox.setOpaque(false);
-		checkBox.setToolTipText(tooltip);
+		JCheckBox checkBox = checkBox(enabled, tooltip);
 
-		JButton swatch = colorSwatch(color, label + " Color", allowAlpha, c ->
+		JButton swatch = colorSwatch(color, label + " Color", pickers, c ->
 		{
 			setColor.accept(c);
 			onChange.run();
 		});
 		swatch.setEnabled(enabled);
+		if (dependent != null)
+		{
+			dependent.setVisible(enabled);
+		}
 
 		checkBox.addActionListener(e ->
 		{
-			setEnabled.accept(checkBox.isSelected());
-			swatch.setEnabled(checkBox.isSelected());
+			boolean on = checkBox.isSelected();
+			setEnabled.accept(on);
+			swatch.setEnabled(on);
+			if (dependent != null)
+			{
+				dependent.setVisible(on);
+				dependent.revalidate();
+			}
 			onChange.run();
 		});
 
 		row.add(checkBox);
 		row.add(Box.createRigidArea(new Dimension(2, 0)));
 		row.add(swatch);
+		return row;
+	}
+
+	private static JPanel opacityRow(StyleSource source, Runnable onChange)
+	{
+		JPanel row = optionRow("Opacity");
+		int initial = Opacity.percent(source.getBackgroundColor().getRGB());
+
+		JLabel value = new JLabel(initial + "%");
+		value.setForeground(Color.LIGHT_GRAY);
+		value.setFont(value.getFont().deriveFont(11f));
+		fixSize(value, 32, 18);
+		value.setHorizontalAlignment(JLabel.RIGHT);
+
+		JSlider slider = new JSlider(0, 100, initial);
+		slider.setOpaque(false);
+		slider.setToolTipText("How see-through the background is");
+		fixSize(slider, 90, 18);
+		slider.addChangeListener(e ->
+		{
+			value.setText(slider.getValue() + "%");
+			source.setBackgroundArgb(Opacity.withPercent(source.getBackgroundColor().getRGB(), slider.getValue()));
+			onChange.run();
+		});
+
+		row.add(slider);
+		row.add(value);
 		return row;
 	}
 
@@ -329,6 +403,51 @@ final class PanelUi
 		public Dimension getMaximumSize()
 		{
 			return new Dimension(Integer.MAX_VALUE, getPreferredSize().height);
+		}
+	}
+
+	/**
+	 * A 13px box with a light outline; ticked, it fills orange with a white check.
+	 */
+	private static class CheckIcon implements Icon
+	{
+		private static final int SIZE = 13;
+		private static final Color OUTLINE = new Color(170, 170, 170);
+		private final boolean checked;
+
+		CheckIcon(boolean checked)
+		{
+			this.checked = checked;
+		}
+
+		@Override
+		public void paintIcon(Component c, Graphics g, int x, int y)
+		{
+			Graphics2D g2 = (Graphics2D) g.create();
+			g2.setRenderingHint(RenderingHints.KEY_ANTIALIASING, RenderingHints.VALUE_ANTIALIAS_ON);
+			g2.setColor(checked ? ColorScheme.BRAND_ORANGE : INPUT_BG);
+			g2.fillRect(x, y, SIZE - 1, SIZE - 1);
+			g2.setColor(checked ? ColorScheme.BRAND_ORANGE : OUTLINE);
+			g2.drawRect(x, y, SIZE - 1, SIZE - 1);
+			if (checked)
+			{
+				g2.setColor(Color.WHITE);
+				g2.setStroke(new BasicStroke(2f));
+				g2.drawPolyline(new int[]{x + 3, x + 5, x + 9}, new int[]{y + 6, y + 9, y + 3}, 3);
+			}
+			g2.dispose();
+		}
+
+		@Override
+		public int getIconWidth()
+		{
+			return SIZE;
+		}
+
+		@Override
+		public int getIconHeight()
+		{
+			return SIZE;
 		}
 	}
 

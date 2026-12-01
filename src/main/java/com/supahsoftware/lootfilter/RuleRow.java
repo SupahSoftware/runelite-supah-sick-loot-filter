@@ -3,8 +3,10 @@ package com.supahsoftware.lootfilter;
 import java.awt.BorderLayout;
 import java.awt.Color;
 import java.awt.Component;
+import java.awt.Dimension;
 import java.util.function.Consumer;
 import javax.swing.BorderFactory;
+import javax.swing.Box;
 import javax.swing.BoxLayout;
 import javax.swing.JButton;
 import javax.swing.JComboBox;
@@ -15,6 +17,7 @@ import javax.swing.JTextField;
 import javax.swing.border.EmptyBorder;
 import lombok.Getter;
 import net.runelite.client.ui.ColorScheme;
+import net.runelite.client.ui.components.colorpicker.ColorPickerManager;
 
 /**
  * One rule in the list: a compact row of controls plus an expandable options section.
@@ -48,7 +51,7 @@ class RuleRow extends PanelUi.FillWidthPanel
 	private JPanel styleRow;
 	private final JPanel customStyleEditor;
 
-	RuleRow(ItemFilterRule rule, FilterRuleService service, boolean expanded, Listener listener)
+	RuleRow(ItemFilterRule rule, FilterRuleService service, ColorPickerManager pickers, boolean expanded, Listener listener)
 	{
 		super(new BorderLayout());
 		this.rule = rule;
@@ -56,13 +59,13 @@ class RuleRow extends PanelUi.FillWidthPanel
 		this.listener = listener;
 		setBackground(ColorScheme.DARK_GRAY_COLOR);
 
-		colorButton = PanelUi.colorSwatch(rule.getColor(), "Text Color", false, c ->
+		colorButton = PanelUi.colorSwatch(rule.getColor(), "Text Color", pickers, c ->
 		{
 			rule.setColor(c);
 			service.save();
 		});
 		colorButton.setBorder(BorderFactory.createEmptyBorder());
-		customStyleEditor = PanelUi.styleEditor(rule, false, service::save);
+		customStyleEditor = PanelUi.styleEditor(rule, false, pickers, service::save);
 		optionsPanel = buildOptions();
 		optionsPanel.setVisible(expanded);
 
@@ -92,12 +95,24 @@ class RuleRow extends PanelUi.FillWidthPanel
 		row.setBorder(new EmptyBorder(3, 2, 3, 4));
 
 		dragHandle.setForeground(Color.GRAY);
-		dragHandle.setToolTipText("Drag to change priority");
 		dragHandle.setBorder(new EmptyBorder(0, 2, 0, 2));
+		if (rule.isDefaultRule())
+		{
+			// Same width as the handle so the controls line up, but Default can't be moved
+			dragHandle.setForeground(ColorScheme.DARKER_GRAY_COLOR);
+		}
+		else
+		{
+			dragHandle.setToolTipText("Drag to change priority");
+		}
 		row.add(dragHandle);
 		row.add(PanelUi.hgap());
 
-		if (rule.getType() == ItemFilterRule.RuleType.GE_VALUE)
+		if (rule.isDefaultRule())
+		{
+			addDefaultControls(row);
+		}
+		else if (rule.getType() == ItemFilterRule.RuleType.GE_VALUE)
 		{
 			addGeValueControls(row);
 		}
@@ -153,6 +168,17 @@ class RuleRow extends PanelUi.FillWidthPanel
 		row.add(PanelUi.hgap());
 	}
 
+	private void addDefaultControls(JPanel row)
+	{
+		JLabel label = new JLabel("Default (everything else)");
+		label.setForeground(Color.LIGHT_GRAY);
+		label.setToolTipText("Always last: decides the look of every item no rule above matched");
+		label.setMaximumSize(new Dimension(Integer.MAX_VALUE, 22));
+		row.add(label);
+		row.add(Box.createHorizontalGlue());
+		row.add(PanelUi.hgap());
+	}
+
 	private void addGeValueControls(JPanel row)
 	{
 		JLabel label = new JLabel("GE");
@@ -179,6 +205,26 @@ class RuleRow extends PanelUi.FillWidthPanel
 		panel.setBackground(ColorScheme.DARKER_GRAY_COLOR);
 		panel.setBorder(new EmptyBorder(0, 14, 4, 4));
 
+		if (!rule.isDefaultRule())
+		{
+			panel.add(buildCombatLevelRow());
+		}
+
+		styleRow = PanelUi.optionRow("Style");
+		styleRow.add(buildStylePicker());
+		panel.add(styleRow);
+
+		panel.add(customStyleEditor);
+
+		if (!rule.isDefaultRule())
+		{
+			panel.add(buildDeleteRow());
+		}
+		return panel;
+	}
+
+	private JPanel buildCombatLevelRow()
+	{
 		JPanel levelRow = PanelUi.optionRow("Combat level");
 		levelRow.add(PanelUi.comparatorToggle(rule.getLevelComparator(), c -> save(r -> r.setLevelComparator(c)), "Combat level condition"));
 		levelRow.add(PanelUi.hgap());
@@ -187,14 +233,11 @@ class RuleRow extends PanelUi.FillWidthPanel
 			text -> save(r -> r.setCombatLevel(RuleInputs.parseCombatLevel(text))));
 		PanelUi.fixSize(level, 36, 20);
 		levelRow.add(level);
-		panel.add(levelRow);
+		return levelRow;
+	}
 
-		styleRow = PanelUi.optionRow("Style");
-		styleRow.add(buildStylePicker());
-		panel.add(styleRow);
-
-		panel.add(customStyleEditor);
-
+	private JPanel buildDeleteRow()
+	{
 		JPanel deleteRow = new JPanel(new BorderLayout());
 		deleteRow.setOpaque(false);
 		deleteRow.setBorder(new EmptyBorder(4, 0, 0, 0));
@@ -202,9 +245,7 @@ class RuleRow extends PanelUi.FillWidthPanel
 		JButton delete = PanelUi.flatButton("Delete rule", new Color(200, 80, 80), "Delete this rule");
 		delete.addActionListener(e -> listener.deleteRequested(rule));
 		deleteRow.add(delete, BorderLayout.EAST);
-		panel.add(deleteRow);
-
-		return panel;
+		return deleteRow;
 	}
 
 	private JComponent buildStylePicker()

@@ -13,6 +13,7 @@ import javax.swing.JPopupMenu;
 import javax.swing.JTextField;
 import javax.swing.SwingUtilities;
 import net.runelite.client.ui.ColorScheme;
+import net.runelite.client.ui.components.colorpicker.ColorPickerManager;
 
 /**
  * The rule list: priority ordered (first match wins), searchable, drag to reorder.
@@ -20,6 +21,7 @@ import net.runelite.client.ui.ColorScheme;
 class RulesTab extends JPanel implements RuleRow.Listener
 {
 	private final FilterRuleService service;
+	private final ColorPickerManager pickers;
 	private final List<ItemFilterRule> rules;
 	private final RuleListPanel listPanel;
 	private final JTextField searchField;
@@ -31,9 +33,10 @@ class RulesTab extends JPanel implements RuleRow.Listener
 	/** A rule to scroll to (and focus, if it's blank) after the next rebuild. */
 	private ItemFilterRule revealAfterRebuild;
 
-	RulesTab(FilterRuleService service)
+	RulesTab(FilterRuleService service, ColorPickerManager pickers)
 	{
 		this.service = service;
+		this.pickers = pickers;
 		this.rules = service.getRules();
 		this.listPanel = new RuleListPanel(rules, this::moveRule);
 
@@ -43,6 +46,10 @@ class RulesTab extends JPanel implements RuleRow.Listener
 		JPopupMenu addMenu = new JPopupMenu();
 		for (ItemFilterRule.RuleType type : ItemFilterRule.RuleType.values())
 		{
+			if (type == ItemFilterRule.RuleType.DEFAULT)
+			{
+				continue;
+			}
 			JMenuItem item = new JMenuItem(type.toString());
 			item.addActionListener(e -> addRule(type));
 			addMenu.add(item);
@@ -98,7 +105,7 @@ class RulesTab extends JPanel implements RuleRow.Listener
 		{
 			if (matchesSearch(rule))
 			{
-				RuleRow row = new RuleRow(rule, service, expandedRules.contains(rule), this);
+				RuleRow row = new RuleRow(rule, service, pickers, expandedRules.contains(rule), this);
 				listPanel.addRow(row);
 				if (rule == revealAfterRebuild)
 				{
@@ -106,10 +113,10 @@ class RulesTab extends JPanel implements RuleRow.Listener
 				}
 			}
 		}
-		if (rules.isEmpty())
+		if (rules.size() == 1)
 		{
 			listPanel.add(PanelUi.vgap(6));
-			listPanel.add(PanelUi.hint("No rules yet. Press + to add one."));
+			listPanel.add(PanelUi.hint("Press + to add a rule above Default."));
 		}
 		listPanel.finishRows();
 		revalidate();
@@ -161,6 +168,8 @@ class RulesTab extends JPanel implements RuleRow.Listener
 	{
 		if (RuleOrder.moveBefore(rules, moving, before))
 		{
+			// Dropping at the very end lands after Default, so put Default back last
+			service.ensureDefaults();
 			service.save();
 		}
 		rebuild();
@@ -168,6 +177,10 @@ class RulesTab extends JPanel implements RuleRow.Listener
 
 	private boolean matchesSearch(ItemFilterRule rule)
 	{
+		if (rule.isDefaultRule())
+		{
+			return true;
+		}
 		String text = rule.getType() == ItemFilterRule.RuleType.GE_VALUE ? "ge value" : rule.getItemName().toLowerCase();
 		return text.contains(searchQuery);
 	}

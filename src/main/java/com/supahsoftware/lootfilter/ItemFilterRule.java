@@ -44,6 +44,11 @@ public class ItemFilterRule implements StyleSource
 	private boolean background = false;
 	private int backgroundArgb = 0x96000000;
 
+	public boolean isDefaultRule()
+	{
+		return type == RuleType.DEFAULT;
+	}
+
 	public Color getColor()
 	{
 		return new Color(colorR, colorG, colorB);
@@ -98,7 +103,9 @@ public class ItemFilterRule implements StyleSource
 	public enum RuleType
 	{
 		ITEM_NAME("Item name"),
-		GE_VALUE("GE value");
+		GE_VALUE("GE value"),
+		/** The permanent catch-all rule at the bottom of the list. Matches every item. */
+		DEFAULT("Default");
 
 		private final String label;
 

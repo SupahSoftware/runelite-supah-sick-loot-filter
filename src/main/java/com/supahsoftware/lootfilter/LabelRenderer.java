@@ -36,27 +36,25 @@ public final class LabelRenderer
 			graphics.setColor(style.getBackground());
 			graphics.fillRect(box.x, box.y, box.width, box.height);
 		}
+		// With a gradient the border shares the text's paint, so both blend the same way.
+		// Past the text's ends the paint holds its end colors, so the border's sides match them.
+		Paint textPaint = style.hasGradient()
+			? new GradientPaint(x, 0, style.getTextColor(), x + Math.max(1, textWidth), 0, style.getGradientEnd())
+			: style.getTextColor();
+		Paint previous = graphics.getPaint();
+
 		if (style.getBorder() != null)
 		{
-			graphics.setColor(style.getBorder());
+			graphics.setPaint(style.hasGradient() ? textPaint : style.getBorder());
 			graphics.drawRect(box.x, box.y, box.width - 1, box.height - 1);
 		}
 
 		graphics.setColor(new Color(0, 0, 0, style.getTextColor().getAlpha()));
 		graphics.drawString(text, x + 1, y + 1);
 
-		if (style.hasGradient())
-		{
-			Paint previous = graphics.getPaint();
-			graphics.setPaint(new GradientPaint(x, 0, style.getTextColor(), x + Math.max(1, textWidth), 0, style.getGradientEnd()));
-			graphics.drawString(text, x, y);
-			graphics.setPaint(previous);
-		}
-		else
-		{
-			graphics.setColor(style.getTextColor());
-			graphics.drawString(text, x, y);
-		}
+		graphics.setPaint(textPaint);
+		graphics.drawString(text, x, y);
+		graphics.setPaint(previous);
 
 		return box;
 	}

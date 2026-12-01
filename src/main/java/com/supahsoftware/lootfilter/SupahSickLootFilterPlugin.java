@@ -22,6 +22,7 @@ import net.runelite.client.plugins.Plugin;
 import net.runelite.client.plugins.PluginDescriptor;
 import net.runelite.client.ui.ClientToolbar;
 import net.runelite.client.ui.NavigationButton;
+import net.runelite.client.ui.components.colorpicker.ColorPickerManager;
 import net.runelite.client.ui.overlay.OverlayManager;
 import net.runelite.client.util.ColorUtil;
 import net.runelite.client.util.Text;
@@ -67,6 +68,9 @@ public class SupahSickLootFilterPlugin extends Plugin
 	@Inject
 	private FilterRuleService filterRuleService;
 
+	@Inject
+	private ColorPickerManager colorPickerManager;
+
 	private NavigationButton navButton;
 	private SupahSickLootFilterPanel panel;
 	private EditModeInput editModeInput;
@@ -75,7 +79,7 @@ public class SupahSickLootFilterPlugin extends Plugin
 	protected void startUp()
 	{
 		filterRuleService.load();
-		panel = new SupahSickLootFilterPanel(filterRuleService);
+		panel = new SupahSickLootFilterPanel(filterRuleService, colorPickerManager);
 		navButton = NavigationButton.builder()
 			.tooltip("Supah Sick Loot Filter")
 			.icon(createIcon())
@@ -122,7 +126,8 @@ public class SupahSickLootFilterPlugin extends Plugin
 
 	/**
 	 * Recolors the menu entry of items a SHOW rule styles. HIDE only hides the ground label,
-	 * so hidden items stay in the menu and can still be taken.
+	 * so hidden items stay in the menu and can still be taken. The Default rule leaves menus alone,
+	 * otherwise every ground item entry would turn white.
 	 */
 	@Subscribe
 	public void onMenuEntryAdded(MenuEntryAdded event)
@@ -137,7 +142,7 @@ public class SupahSickLootFilterPlugin extends Plugin
 		int quantity = groundItemLookup.quantityAt(itemId, event.getActionParam0(), event.getActionParam1());
 		GroundItem item = groundItemLookup.lookup(itemId, quantity);
 		ItemFilterRule matched = item != null ? filterRuleService.findMatchingRule(item) : null;
-		if (matched != null && matched.getAction() == ItemFilterRule.Action.SHOW)
+		if (matched != null && !matched.isDefaultRule() && matched.getAction() == ItemFilterRule.Action.SHOW)
 		{
 			Color color = filterRuleService.styleFor(matched).getTextColor();
 			menuEntry.setTarget(ColorUtil.wrapWithColorTag(Text.removeTags(menuEntry.getTarget()), color));

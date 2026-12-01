@@ -12,6 +12,7 @@ import javax.swing.JToggleButton;
 import javax.swing.border.EmptyBorder;
 import net.runelite.client.ui.ColorScheme;
 import net.runelite.client.ui.PluginPanel;
+import net.runelite.client.ui.components.colorpicker.ColorPickerManager;
 
 /**
  * Sidebar panel with two tabs: Rules and Styles.
@@ -29,14 +30,14 @@ public class SupahSickLootFilterPanel extends PluginPanel
 	private final JToggleButton stylesButton = tabButton(STYLES);
 	private final JLabel groundItemsWarning = buildGroundItemsWarning();
 
-	public SupahSickLootFilterPanel(FilterRuleService service)
+	public SupahSickLootFilterPanel(FilterRuleService service, ColorPickerManager pickers)
 	{
 		setLayout(new BorderLayout());
 		setBorder(new EmptyBorder(10, 5, 10, 5));
 
-		rulesTab = new RulesTab(service);
+		rulesTab = new RulesTab(service, pickers);
 		// Rule style pickers list the styles, so rebuild rules whenever styles change
-		stylesTab = new StylesTab(service, rulesTab::rebuild);
+		stylesTab = new StylesTab(service, pickers, rulesTab::rebuild);
 
 		JPanel tabBar = new JPanel(new GridLayout(1, 2, 4, 0));
 		tabBar.setBackground(ColorScheme.DARK_GRAY_COLOR);
