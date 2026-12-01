@@ -13,6 +13,7 @@ public interface SupahSickLootFilterConfig extends Config
 	String RULES_KEY = "filterRules";
 	String STYLES_KEY = "labelStyles";
 	String ENABLED_KEY = "enabled";
+	String LABEL_PADDING_KEY = "labelPadding";
 
 	@ConfigItem(
 		keyName = ENABLED_KEY,
@@ -37,11 +38,24 @@ public interface SupahSickLootFilterConfig extends Config
 		return 1;
 	}
 
+	@Range(max = 15)
+	@Units(Units.PIXELS)
+	@ConfigItem(
+		keyName = LABEL_PADDING_KEY,
+		name = "Label padding",
+		description = "Space between a label's text and the edge of its box",
+		position = 2
+	)
+	default int labelPadding()
+	{
+		return LabelLayout.DEFAULT_PADDING;
+	}
+
 	@ConfigItem(
 		keyName = "showDespawnTimer",
 		name = "Show despawn timer",
 		description = "Show the seconds left before each item disappears, next to its label",
-		position = 2
+		position = 3
 	)
 	default boolean showDespawnTimer()
 	{

@@ -99,6 +99,7 @@ class SupahSickLootFilterOverlay extends Overlay
 	private void renderTile(Graphics2D graphics, Tile tile, boolean editMode, List<EditHitbox> hitboxes)
 	{
 		int fontHeight = graphics.getFontMetrics().getHeight();
+		int padding = config.labelPadding();
 		int zOffset = (tile.getItemLayer() != null ? tile.getItemLayer().getHeight() : 0) + LABEL_HEIGHT_OFFSET;
 		int stackIndex = 0;
 
@@ -124,9 +125,9 @@ class SupahSickLootFilterOverlay extends Overlay
 				continue;
 			}
 
-			int textY = base.getY() - LabelLayout.stackOffset(stackIndex++, fontHeight, config.stackSpacing());
+			int textY = base.getY() - LabelLayout.stackOffset(stackIndex++, fontHeight, config.stackSpacing(), padding);
 			LabelStyle style = hidden ? LabelStyle.HIDDEN : filterRuleService.styleFor(rule);
-			Rectangle labelBox = LabelRenderer.drawLabel(graphics, base.getX(), textY, text, style);
+			Rectangle labelBox = LabelRenderer.drawLabel(graphics, base.getX(), textY, text, style, padding);
 
 			if (config.showDespawnTimer())
 			{
@@ -139,7 +140,7 @@ class SupahSickLootFilterOverlay extends Overlay
 
 			if (editMode)
 			{
-				Rectangle editBox = LabelRenderer.drawEditBox(graphics, labelBox, textY);
+				Rectangle editBox = LabelRenderer.drawEditBox(graphics, labelBox, textY, padding);
 				hitboxes.add(new EditHitbox(editBox, item.getName(), rule));
 			}
 		}

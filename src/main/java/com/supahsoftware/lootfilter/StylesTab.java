@@ -9,6 +9,7 @@ import java.awt.Graphics2D;
 import java.awt.RenderingHints;
 import java.awt.event.FocusAdapter;
 import java.awt.event.FocusEvent;
+import java.util.function.IntSupplier;
 import javax.swing.Box;
 import javax.swing.BoxLayout;
 import javax.swing.JButton;
@@ -28,14 +29,16 @@ class StylesTab extends JPanel
 {
 	private final FilterRuleService service;
 	private final ColorPickerManager pickers;
+	private final IntSupplier padding;
 	/** Rule rows list the styles in their pickers, so they rebuild when styles change. */
 	private final Runnable onStylesChanged;
 	private final JPanel listPanel = new JPanel();
 
-	StylesTab(FilterRuleService service, ColorPickerManager pickers, Runnable onStylesChanged)
+	StylesTab(FilterRuleService service, ColorPickerManager pickers, IntSupplier padding, Runnable onStylesChanged)
 	{
 		this.service = service;
 		this.pickers = pickers;
+		this.padding = padding;
 		this.onStylesChanged = onStylesChanged;
 
 		setLayout(new BorderLayout());
@@ -114,7 +117,7 @@ class StylesTab extends JPanel
 		card.setBackground(ColorScheme.DARKER_GRAY_COLOR);
 		card.setBorder(new EmptyBorder(4, 6, 6, 6));
 
-		StylePreview preview = new StylePreview(style);
+		StylePreview preview = new StylePreview(style, padding);
 
 		JTextField nameField = PanelUi.fillWidth(PanelUi.textField("Style name", style.getName(), null, text ->
 		{
@@ -174,15 +177,35 @@ class StylesTab extends JPanel
 	private static class StylePreview extends JComponent
 	{
 		private static final Color GROUND = new Color(64, 58, 44);
-		private static final int HEIGHT = 30;
+		/** Ground showing above and below the label box. */
+		private static final int MARGIN = 4;
 		private final LabelStylePreset style;
+		private final IntSupplier padding;
 
-		StylePreview(LabelStylePreset style)
+		StylePreview(LabelStylePreset style, IntSupplier padding)
 		{
 			this.style = style;
+			this.padding = padding;
 			setAlignmentX(Component.LEFT_ALIGNMENT);
-			setPreferredSize(new Dimension(100, HEIGHT));
-			setMaximumSize(new Dimension(Integer.MAX_VALUE, HEIGHT));
+		}
+
+		/** Grows with the label padding setting so the whole box always fits. */
+		private int previewHeight()
+		{
+			int fontHeight = getFontMetrics(FontManager.getRunescapeSmallFont()).getHeight();
+			return LabelLayout.lineHeight(fontHeight, padding.getAsInt()) + MARGIN * 2;
+		}
+
+		@Override
+		public Dimension getPreferredSize()
+		{
+			return new Dimension(100, previewHeight());
+		}
+
+		@Override
+		public Dimension getMaximumSize()
+		{
+			return new Dimension(Integer.MAX_VALUE, previewHeight());
 		}
 
 		@Override
@@ -196,9 +219,10 @@ class StylesTab extends JPanel
 
 			String text = style.getName().isEmpty() ? "Preview" : style.getName();
 			int textWidth = g2.getFontMetrics().stringWidth(text);
-			int x = Math.max(LabelLayout.BOX_PADDING + 1, (getWidth() - textWidth) / 2);
+			int pad = padding.getAsInt();
+			int x = Math.max(LabelLayout.pad(pad) + 1, (getWidth() - textWidth) / 2);
 			int y = (getHeight() + g2.getFontMetrics().getAscent()) / 2 - 1;
-			LabelRenderer.drawLabel(g2, x, y, text, LabelStyle.of(style));
+			LabelRenderer.drawLabel(g2, x, y, text, LabelStyle.of(style), pad);
 			g2.dispose();
 		}
 	}

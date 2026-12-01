@@ -2,7 +2,7 @@
 
 **Status:** v1.0.0 submitted to the Plugin Hub. Since then: permanent Default rule and style, gradient
 borders, roomier labels, background opacity slider, persistent recent colors, clearer checkboxes,
-despawn timer toggle, readable selected tab.
+despawn timer toggle, readable selected tab, label padding setting.
 Compiles and unit tests pass; not yet tried in the client.
 
 ## Up next

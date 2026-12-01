@@ -4,10 +4,11 @@ import java.awt.BorderLayout;
 import java.awt.CardLayout;
 import java.awt.Color;
 import java.awt.GridLayout;
+import java.util.function.IntSupplier;
 import javax.swing.BorderFactory;
+import javax.swing.JButton;
 import javax.swing.JLabel;
 import javax.swing.JPanel;
-import javax.swing.JButton;
 import javax.swing.border.EmptyBorder;
 import net.runelite.client.ui.ColorScheme;
 import net.runelite.client.ui.PluginPanel;
@@ -29,14 +30,14 @@ public class SupahSickLootFilterPanel extends PluginPanel
 	private final JButton stylesButton = tabButton(STYLES);
 	private final JLabel groundItemsWarning = buildGroundItemsWarning();
 
-	public SupahSickLootFilterPanel(FilterRuleService service, ColorPickerManager pickers)
+	public SupahSickLootFilterPanel(FilterRuleService service, ColorPickerManager pickers, IntSupplier labelPadding)
 	{
 		setLayout(new BorderLayout());
 		setBorder(new EmptyBorder(10, 5, 10, 5));
 
 		rulesTab = new RulesTab(service, pickers);
 		// Rule style pickers list the styles, so rebuild rules whenever styles change
-		stylesTab = new StylesTab(service, pickers, rulesTab::rebuild);
+		stylesTab = new StylesTab(service, pickers, labelPadding, rulesTab::rebuild);
 
 		JPanel tabBar = new JPanel(new GridLayout(1, 2, 4, 0));
 		tabBar.setBackground(ColorScheme.DARK_GRAY_COLOR);
@@ -81,6 +82,15 @@ public class SupahSickLootFilterPanel extends PluginPanel
 	{
 		rulesTab.rebuild();
 		stylesTab.rebuild();
+	}
+
+	/**
+	 * Re-lays out the style previews, e.g. after the label padding setting changes.
+	 */
+	public void refreshPreviews()
+	{
+		stylesTab.revalidate();
+		stylesTab.repaint();
 	}
 
 	private void showTab(String name)

@@ -82,6 +82,7 @@ In the plugin's config:
 
 - **Enable Filter:** turns the filter on and off.
 - **Stack spacing:** extra pixels between labels when several items share a tile.
+- **Label padding:** space between a label's text and the edge of its box (0 to 15 px, default 6).
 - **Show despawn timer:** shows the seconds left before each item disappears next to its label, e.g.
   `Shrimps 35s`. Items that never despawn (world spawns) get no timer.
 

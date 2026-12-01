@@ -18,7 +18,7 @@ public class LabelRendererTest
 	private static Rectangle draw(BufferedImage image, LabelStyle style)
 	{
 		Graphics2D g = image.createGraphics();
-		Rectangle box = LabelRenderer.drawLabel(g, 40, 30, "Dragon bones", style);
+		Rectangle box = LabelRenderer.drawLabel(g, 40, 30, "Dragon bones", style, LabelLayout.DEFAULT_PADDING);
 		g.dispose();
 		return box;
 	}

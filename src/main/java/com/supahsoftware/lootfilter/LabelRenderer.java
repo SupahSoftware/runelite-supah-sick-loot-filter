@@ -26,11 +26,11 @@ public final class LabelRenderer
 	 * Draws a label with its text baseline starting at (x, y). Returns the label's box bounds,
 	 * whether or not a box was actually drawn.
 	 */
-	public static Rectangle drawLabel(Graphics2D graphics, int x, int y, String text, LabelStyle style)
+	public static Rectangle drawLabel(Graphics2D graphics, int x, int y, String text, LabelStyle style, int padding)
 	{
 		FontMetrics fm = graphics.getFontMetrics();
 		int textWidth = fm.stringWidth(text);
-		Rectangle box = LabelLayout.boxBounds(x, y, textWidth, fm.getAscent(), fm.getHeight());
+		Rectangle box = LabelLayout.boxBounds(x, y, textWidth, fm.getAscent(), fm.getHeight(), padding);
 
 		if (style.getBackground() != null)
 		{
@@ -77,17 +77,17 @@ public final class LabelRenderer
 	/**
 	 * Draws the [edit] box to the right of a label box. Returns its bounds (the click target).
 	 */
-	public static Rectangle drawEditBox(Graphics2D graphics, Rectangle labelBox, int baselineY)
+	public static Rectangle drawEditBox(Graphics2D graphics, Rectangle labelBox, int baselineY, int padding)
 	{
 		FontMetrics fm = graphics.getFontMetrics();
-		Rectangle box = LabelLayout.editBoxBounds(labelBox, fm.stringWidth(EDIT_TEXT));
+		Rectangle box = LabelLayout.editBoxBounds(labelBox, fm.stringWidth(EDIT_TEXT), padding);
 
 		graphics.setColor(EDIT_BACKGROUND);
 		graphics.fillRect(box.x, box.y, box.width, box.height);
 		graphics.setColor(EDIT_BORDER);
 		graphics.drawRect(box.x, box.y, box.width - 1, box.height - 1);
 		graphics.setColor(EDIT_TEXT_COLOR);
-		graphics.drawString(EDIT_TEXT, box.x + LabelLayout.BOX_PADDING, baselineY);
+		graphics.drawString(EDIT_TEXT, box.x + LabelLayout.pad(padding), baselineY);
 
 		return box;
 	}
