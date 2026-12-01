@@ -9,7 +9,7 @@ import java.awt.Graphics2D;
 import java.awt.RenderingHints;
 import java.awt.event.FocusAdapter;
 import java.awt.event.FocusEvent;
-import java.util.function.IntSupplier;
+import java.util.function.Supplier;
 import javax.swing.Box;
 import javax.swing.BoxLayout;
 import javax.swing.JButton;
@@ -29,12 +29,12 @@ class StylesTab extends JPanel
 {
 	private final FilterRuleService service;
 	private final ColorPickerManager pickers;
-	private final IntSupplier padding;
+	private final Supplier<LabelPadding> padding;
 	/** Rule rows list the styles in their pickers, so they rebuild when styles change. */
 	private final Runnable onStylesChanged;
 	private final JPanel listPanel = new JPanel();
 
-	StylesTab(FilterRuleService service, ColorPickerManager pickers, IntSupplier padding, Runnable onStylesChanged)
+	StylesTab(FilterRuleService service, ColorPickerManager pickers, Supplier<LabelPadding> padding, Runnable onStylesChanged)
 	{
 		this.service = service;
 		this.pickers = pickers;
@@ -180,20 +180,20 @@ class StylesTab extends JPanel
 		/** Ground showing above and below the label box. */
 		private static final int MARGIN = 4;
 		private final LabelStylePreset style;
-		private final IntSupplier padding;
+		private final Supplier<LabelPadding> padding;
 
-		StylePreview(LabelStylePreset style, IntSupplier padding)
+		StylePreview(LabelStylePreset style, Supplier<LabelPadding> padding)
 		{
 			this.style = style;
 			this.padding = padding;
 			setAlignmentX(Component.LEFT_ALIGNMENT);
 		}
 
-		/** Grows with the label padding setting so the whole box always fits. */
+		/** Grows with the label padding settings so the whole box always fits. */
 		private int previewHeight()
 		{
 			int fontHeight = getFontMetrics(FontManager.getRunescapeSmallFont()).getHeight();
-			return LabelLayout.lineHeight(fontHeight, padding.getAsInt()) + MARGIN * 2;
+			return LabelLayout.lineHeight(fontHeight, padding.get()) + MARGIN * 2;
 		}
 
 		@Override
@@ -219,8 +219,8 @@ class StylesTab extends JPanel
 
 			String text = style.getName().isEmpty() ? "Preview" : style.getName();
 			int textWidth = g2.getFontMetrics().stringWidth(text);
-			int pad = padding.getAsInt();
-			int x = Math.max(LabelLayout.pad(pad) + 1, (getWidth() - textWidth) / 2);
+			LabelPadding pad = padding.get();
+			int x = Math.max(pad.getHorizontal() + 1, (getWidth() - textWidth) / 2);
 			int y = (getHeight() + g2.getFontMetrics().getAscent()) / 2 - 1;
 			LabelRenderer.drawLabel(g2, x, y, text, LabelStyle.of(style), pad);
 			g2.dispose();

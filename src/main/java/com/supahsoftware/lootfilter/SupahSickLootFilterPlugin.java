@@ -79,7 +79,8 @@ public class SupahSickLootFilterPlugin extends Plugin
 	protected void startUp()
 	{
 		filterRuleService.load();
-		panel = new SupahSickLootFilterPanel(filterRuleService, colorPickerManager, config::labelPadding);
+		panel = new SupahSickLootFilterPanel(filterRuleService, colorPickerManager,
+			() -> LabelPadding.of(config.labelPaddingHorizontal(), config.labelPaddingVertical()));
 		navButton = NavigationButton.builder()
 			.tooltip("Supah Sick Loot Filter")
 			.icon(createIcon())
@@ -113,7 +114,8 @@ public class SupahSickLootFilterPlugin extends Plugin
 			updateGroundItemsWarning();
 		}
 		if (event.getGroup().equals(SupahSickLootFilterConfig.CONFIG_GROUP)
-			&& event.getKey().equals(SupahSickLootFilterConfig.LABEL_PADDING_KEY))
+			&& (event.getKey().equals(SupahSickLootFilterConfig.PADDING_HORIZONTAL_KEY)
+				|| event.getKey().equals(SupahSickLootFilterConfig.PADDING_VERTICAL_KEY)))
 		{
 			SwingUtilities.invokeLater(panel::refreshPreviews);
 		}

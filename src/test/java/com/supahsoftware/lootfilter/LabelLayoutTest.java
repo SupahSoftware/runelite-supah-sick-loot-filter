@@ -7,12 +7,21 @@ import org.junit.Test;
 
 public class LabelLayoutTest
 {
-	private static final int PAD = LabelLayout.DEFAULT_PADDING;
+	private static final LabelPadding PAD = LabelPadding.DEFAULT;
 
 	@Test
-	public void defaultPaddingIsSix()
+	public void defaultPaddingIsEightAcrossFourDown()
 	{
-		assertEquals(6, LabelLayout.DEFAULT_PADDING);
+		assertEquals(8, PAD.getHorizontal());
+		assertEquals(4, PAD.getVertical());
+	}
+
+	@Test
+	public void negativePaddingCountsAsZero()
+	{
+		LabelPadding padding = LabelPadding.of(-3, -1);
+		assertEquals(0, padding.getHorizontal());
+		assertEquals(0, padding.getVertical());
 	}
 
 	@Test
@@ -24,39 +33,31 @@ public class LabelLayoutTest
 	@Test
 	public void offsetGrowsByLineHeightPlusSpacing()
 	{
-		int line = 12 + PAD * 2;
+		int line = 12 + 4 * 2;
 		assertEquals(line + 3, LabelLayout.stackOffset(1, 12, 3, PAD));
 		assertEquals(2 * (line + 3), LabelLayout.stackOffset(2, 12, 3, PAD));
 	}
 
 	@Test
-	public void boxWrapsTextWithPadding()
+	public void horizontalPaddingWidensAndVerticalPaddingHeightens()
 	{
-		Rectangle box = LabelLayout.boxBounds(100, 50, 40, 10, 13, PAD);
-		assertEquals(new Rectangle(100 - PAD, 50 - 10 - PAD, 40 + 2 * PAD, 13 + 2 * PAD), box);
+		assertEquals(new Rectangle(92, 36, 56, 21), LabelLayout.boxBounds(100, 50, 40, 10, 13, PAD));
+		assertEquals(new Rectangle(98, 30, 44, 33), LabelLayout.boxBounds(100, 50, 40, 10, 13, LabelPadding.of(2, 10)));
+		assertEquals(new Rectangle(100, 40, 40, 13), LabelLayout.boxBounds(100, 50, 40, 10, 13, LabelPadding.of(0, 0)));
 	}
 
 	@Test
-	public void customPaddingChangesBoxAndStacking()
+	public void onlyVerticalPaddingAffectsStacking()
 	{
-		assertEquals(new Rectangle(98, 38, 44, 17), LabelLayout.boxBounds(100, 50, 40, 10, 13, 2));
-		assertEquals(new Rectangle(90, 30, 60, 33), LabelLayout.boxBounds(100, 50, 40, 10, 13, 10));
-		assertEquals(13 + 2 * 10, LabelLayout.stackOffset(1, 13, 0, 10));
-	}
-
-	@Test
-	public void zeroOrNegativePaddingHugsTheText()
-	{
-		Rectangle zero = new Rectangle(100, 40, 40, 13);
-		assertEquals(zero, LabelLayout.boxBounds(100, 50, 40, 10, 13, 0));
-		assertEquals(zero, LabelLayout.boxBounds(100, 50, 40, 10, 13, -3));
-		assertEquals(13, LabelLayout.lineHeight(13, -3));
+		assertEquals(LabelLayout.stackOffset(1, 13, 0, LabelPadding.of(0, 5)),
+			LabelLayout.stackOffset(1, 13, 0, LabelPadding.of(20, 5)));
+		assertEquals(13 + 2 * 5, LabelLayout.stackOffset(1, 13, 0, LabelPadding.of(0, 5)));
 	}
 
 	@Test
 	public void adjacentStackedBoxesTouchWithZeroSpacing()
 	{
-		for (int pad : new int[]{0, PAD, 12})
+		for (LabelPadding pad : new LabelPadding[]{LabelPadding.of(0, 0), PAD, LabelPadding.of(3, 12)})
 		{
 			Rectangle lower = LabelLayout.boxBounds(0, 100, 10, 10, 13, pad);
 			Rectangle upper = LabelLayout.boxBounds(0, 100 - LabelLayout.stackOffset(1, 13, 0, pad), 10, 10, 13, pad);
@@ -72,8 +73,7 @@ public class LabelLayoutTest
 		assertEquals(60 + LabelLayout.EDIT_GAP, edit.x);
 		assertEquals(20, edit.y);
 		assertEquals(17, edit.height);
-		assertEquals(24 + 2 * PAD, edit.width);
-		assertEquals(24 + 2 * 3, LabelLayout.editBoxBounds(label, 24, 3).width);
+		assertEquals(24 + 2 * 8, edit.width);
 	}
 
 	@Test

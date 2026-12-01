@@ -4,7 +4,7 @@ import java.awt.BorderLayout;
 import java.awt.CardLayout;
 import java.awt.Color;
 import java.awt.GridLayout;
-import java.util.function.IntSupplier;
+import java.util.function.Supplier;
 import javax.swing.BorderFactory;
 import javax.swing.JButton;
 import javax.swing.JLabel;
@@ -30,7 +30,7 @@ public class SupahSickLootFilterPanel extends PluginPanel
 	private final JButton stylesButton = tabButton(STYLES);
 	private final JLabel groundItemsWarning = buildGroundItemsWarning();
 
-	public SupahSickLootFilterPanel(FilterRuleService service, ColorPickerManager pickers, IntSupplier labelPadding)
+	public SupahSickLootFilterPanel(FilterRuleService service, ColorPickerManager pickers, Supplier<LabelPadding> labelPadding)
 	{
 		setLayout(new BorderLayout());
 		setBorder(new EmptyBorder(10, 5, 10, 5));
@@ -85,7 +85,7 @@ public class SupahSickLootFilterPanel extends PluginPanel
 	}
 
 	/**
-	 * Re-lays out the style previews, e.g. after the label padding setting changes.
+	 * Re-lays out the style previews, e.g. after a label padding setting changes.
 	 */
 	public void refreshPreviews()
 	{

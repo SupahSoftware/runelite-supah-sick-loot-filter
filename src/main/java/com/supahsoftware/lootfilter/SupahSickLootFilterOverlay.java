@@ -99,7 +99,7 @@ class SupahSickLootFilterOverlay extends Overlay
 	private void renderTile(Graphics2D graphics, Tile tile, boolean editMode, List<EditHitbox> hitboxes)
 	{
 		int fontHeight = graphics.getFontMetrics().getHeight();
-		int padding = config.labelPadding();
+		LabelPadding padding = LabelPadding.of(config.labelPaddingHorizontal(), config.labelPaddingVertical());
 		int zOffset = (tile.getItemLayer() != null ? tile.getItemLayer().getHeight() : 0) + LABEL_HEIGHT_OFFSET;
 		int stackIndex = 0;
 
