@@ -91,8 +91,6 @@ In the plugin's config:
 - **Only takeable items:** for ironmen and group ironmen, hides labels and loot beams of items you can't
   pick up (other players' drops), like Ground Items' "Takeable" filter. Hold Alt to still see them dimmed.
   Does nothing on regular accounts.
-- **Highlight hovered label:** shades the label under the mouse, darker on light labels and lighter on
-  dark backgrounds. On by default.
 
 ## Development
 

@@ -87,15 +87,4 @@ public interface SupahSickLootFilterConfig extends Config
 	{
 		return false;
 	}
-
-	@ConfigItem(
-		keyName = "hoverHighlight",
-		name = "Highlight hovered label",
-		description = "Shade the label under the mouse: darker on light labels, lighter on dark backgrounds",
-		position = 6
-	)
-	default boolean hoverHighlight()
-	{
-		return true;
-	}
 }

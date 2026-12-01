@@ -78,8 +78,7 @@ class SupahSickLootFilterOverlay extends Overlay
 		{
 			FrameState frame = new FrameState(editMode,
 				LabelPadding.of(config.labelPaddingHorizontal(), config.labelPaddingVertical()),
-				config.onlyTakeable() ? client.getVarbitValue(VarbitID.IRONMAN) : Takeability.NORMAL_ACCOUNT,
-				config.hoverHighlight() ? mousePoint() : null);
+				config.onlyTakeable() ? client.getVarbitValue(VarbitID.IRONMAN) : Takeability.NORMAL_ACCOUNT);
 			Tile[][] tiles = client.getScene().getTiles()[client.getPlane()];
 			for (int x = 0; x < Constants.SCENE_SIZE; x++)
 			{
@@ -135,7 +134,7 @@ class SupahSickLootFilterOverlay extends Overlay
 
 			int textY = base.getY() - LabelLayout.stackOffset(stackIndex++, fontHeight, config.stackSpacing(), padding);
 			LabelStyle style = hidden ? LabelStyle.HIDDEN : filterRuleService.styleFor(rule);
-			Rectangle labelBox = LabelRenderer.drawLabel(graphics, base.getX(), textY, text, style, padding, frame.mouse);
+			Rectangle labelBox = LabelRenderer.drawLabel(graphics, base.getX(), textY, text, style, padding);
 
 			if (config.showDespawnTimer())
 			{
@@ -154,12 +153,6 @@ class SupahSickLootFilterOverlay extends Overlay
 		}
 	}
 
-	private java.awt.Point mousePoint()
-	{
-		Point mouse = client.getMouseCanvasPosition();
-		return mouse != null ? new java.awt.Point(mouse.getX(), mouse.getY()) : null;
-	}
-
 	/** Settings and input read once per frame instead of once per item. */
 	@Value
 	private static class FrameState
@@ -167,7 +160,5 @@ class SupahSickLootFilterOverlay extends Overlay
 		boolean editMode;
 		LabelPadding padding;
 		int accountType;
-		/** Where the mouse is, for the hover highlight; null when that's off. */
-		java.awt.Point mouse;
 	}
 }

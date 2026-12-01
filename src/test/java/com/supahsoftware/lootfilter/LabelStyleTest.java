@@ -141,20 +141,4 @@ public class LabelStyleTest
 		assertFalse(rule.isBorder());
 		assertFalse(rule.isBackground());
 	}
-
-	@Test
-	public void hoverDarkensLabelsWithoutADarkBackground()
-	{
-		assertEquals(LabelStyle.HOVER_DARKEN, new LabelStyle(Color.WHITE, null, null, null).hoverShade());
-		assertEquals(LabelStyle.HOVER_DARKEN, new LabelStyle(Color.WHITE, null, null, new Color(240, 230, 200, 200)).hoverShade());
-		// A dark but nearly see-through background still reads as light ground underneath
-		assertEquals(LabelStyle.HOVER_DARKEN, new LabelStyle(Color.WHITE, null, null, new Color(0, 0, 0, 40)).hoverShade());
-	}
-
-	@Test
-	public void hoverLightensLabelsWithADarkBackground()
-	{
-		assertEquals(LabelStyle.HOVER_LIGHTEN, new LabelStyle(Color.WHITE, null, null, new Color(0, 0, 0, 150)).hoverShade());
-		assertEquals(LabelStyle.HOVER_LIGHTEN, new LabelStyle(Color.WHITE, null, null, new Color(30, 10, 60, 255)).hoverShade());
-	}
 }
