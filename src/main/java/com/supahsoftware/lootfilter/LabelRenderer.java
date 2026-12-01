@@ -28,6 +28,16 @@ public final class LabelRenderer
 	 */
 	public static Rectangle drawLabel(Graphics2D graphics, int x, int y, String text, LabelStyle style, LabelPadding padding)
 	{
+		return drawLabel(graphics, x, y, text, style, padding, null);
+	}
+
+	/**
+	 * Like {@link #drawLabel(Graphics2D, int, int, String, LabelStyle, LabelPadding)}, shading the box
+	 * (under the text) when {@code mouse} is inside it. A null mouse means no hover highlight.
+	 */
+	public static Rectangle drawLabel(Graphics2D graphics, int x, int y, String text, LabelStyle style,
+		LabelPadding padding, java.awt.Point mouse)
+	{
 		FontMetrics fm = graphics.getFontMetrics();
 		int textWidth = fm.stringWidth(text);
 		Rectangle box = LabelLayout.boxBounds(x, y, textWidth, fm.getAscent(), fm.getHeight(), padding);
@@ -35,6 +45,11 @@ public final class LabelRenderer
 		if (style.getBackground() != null)
 		{
 			graphics.setColor(style.getBackground());
+			graphics.fillRect(box.x, box.y, box.width, box.height);
+		}
+		if (mouse != null && box.contains(mouse))
+		{
+			graphics.setColor(style.hoverShade());
 			graphics.fillRect(box.x, box.y, box.width, box.height);
 		}
 		// With a gradient the border shares the text's paint, so both blend the same way.

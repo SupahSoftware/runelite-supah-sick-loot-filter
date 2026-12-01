@@ -8,12 +8,14 @@ import java.util.Collections;
 import java.util.List;
 import javax.inject.Inject;
 import lombok.Setter;
+import lombok.Value;
 import net.runelite.api.Client;
 import net.runelite.api.Constants;
 import net.runelite.api.Perspective;
 import net.runelite.api.Point;
 import net.runelite.api.Tile;
 import net.runelite.api.TileItem;
+import net.runelite.api.gameval.VarbitID;
 import net.runelite.client.ui.overlay.Overlay;
 import net.runelite.client.ui.overlay.OverlayLayer;
 import net.runelite.client.ui.overlay.OverlayPosition;
@@ -74,6 +76,10 @@ class SupahSickLootFilterOverlay extends Overlay
 
 		if (config.enabled())
 		{
+			FrameState frame = new FrameState(editMode,
+				LabelPadding.of(config.labelPaddingHorizontal(), config.labelPaddingVertical()),
+				config.onlyTakeable() ? client.getVarbitValue(VarbitID.IRONMAN) : Takeability.NORMAL_ACCOUNT,
+				config.hoverHighlight() ? mousePoint() : null);
 			Tile[][] tiles = client.getScene().getTiles()[client.getPlane()];
 			for (int x = 0; x < Constants.SCENE_SIZE; x++)
 			{
@@ -82,7 +88,7 @@ class SupahSickLootFilterOverlay extends Overlay
 					Tile tile = tiles[x][y];
 					if (tile != null && tile.getGroundItems() != null)
 					{
-						renderTile(graphics, tile, editMode, hitboxes);
+						renderTile(graphics, tile, frame, hitboxes);
 					}
 				}
 			}
@@ -96,10 +102,11 @@ class SupahSickLootFilterOverlay extends Overlay
 	 * Draws one tile's labels stacked upwards. In edit mode (Alt held) hidden items are drawn
 	 * too and each label gets an [edit] box, recorded in hitboxes.
 	 */
-	private void renderTile(Graphics2D graphics, Tile tile, boolean editMode, List<EditHitbox> hitboxes)
+	private void renderTile(Graphics2D graphics, Tile tile, FrameState frame, List<EditHitbox> hitboxes)
 	{
 		int fontHeight = graphics.getFontMetrics().getHeight();
-		LabelPadding padding = LabelPadding.of(config.labelPaddingHorizontal(), config.labelPaddingVertical());
+		LabelPadding padding = frame.padding;
+		boolean editMode = frame.editMode;
 		int zOffset = (tile.getItemLayer() != null ? tile.getItemLayer().getHeight() : 0) + LABEL_HEIGHT_OFFSET;
 		int stackIndex = 0;
 
@@ -112,7 +119,8 @@ class SupahSickLootFilterOverlay extends Overlay
 			}
 
 			ItemFilterRule rule = filterRuleService.findMatchingRule(item);
-			boolean hidden = rule != null && rule.getAction() == ItemFilterRule.Action.HIDE;
+			boolean takeable = Takeability.isTakeable(tileItem.getOwnership(), frame.accountType);
+			boolean hidden = ItemVisibility.isHidden(rule, takeable);
 			if (hidden && !editMode)
 			{
 				continue;
@@ -127,7 +135,7 @@ class SupahSickLootFilterOverlay extends Overlay
 
 			int textY = base.getY() - LabelLayout.stackOffset(stackIndex++, fontHeight, config.stackSpacing(), padding);
 			LabelStyle style = hidden ? LabelStyle.HIDDEN : filterRuleService.styleFor(rule);
-			Rectangle labelBox = LabelRenderer.drawLabel(graphics, base.getX(), textY, text, style, padding);
+			Rectangle labelBox = LabelRenderer.drawLabel(graphics, base.getX(), textY, text, style, padding, frame.mouse);
 
 			if (config.showDespawnTimer())
 			{
@@ -144,5 +152,22 @@ class SupahSickLootFilterOverlay extends Overlay
 				hitboxes.add(new EditHitbox(editBox, item.getName(), rule));
 			}
 		}
+	}
+
+	private java.awt.Point mousePoint()
+	{
+		Point mouse = client.getMouseCanvasPosition();
+		return mouse != null ? new java.awt.Point(mouse.getX(), mouse.getY()) : null;
+	}
+
+	/** Settings and input read once per frame instead of once per item. */
+	@Value
+	private static class FrameState
+	{
+		boolean editMode;
+		LabelPadding padding;
+		int accountType;
+		/** Where the mouse is, for the hover highlight; null when that's off. */
+		java.awt.Point mouse;
 	}
 }

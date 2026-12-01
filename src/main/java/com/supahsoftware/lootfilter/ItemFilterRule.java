@@ -22,6 +22,9 @@ public class ItemFilterRule implements StyleSource
 
 	private Action action = Action.SHOW;
 
+	// Draw a loot beam (in the label's text color) on the item's tile. SHOW rules only.
+	private boolean lootBeam = false;
+
 	// Text color. Stored as separate channels (unlike the packed colors below) to stay
 	// compatible with rules saved by earlier versions.
 	private int colorR = 255;

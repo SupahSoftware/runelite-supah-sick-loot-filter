@@ -20,9 +20,34 @@ public class LabelStyle
 	Color border;
 	Color background;
 
+	/** Hover shade over light or see-through labels: a soft darkening. */
+	static final Color HOVER_DARKEN = new Color(0, 0, 0, 90);
+	/** Hover shade over a dark background: a soft lightening, since darker wouldn't show. */
+	static final Color HOVER_LIGHTEN = new Color(255, 255, 255, 45);
+	/** Backgrounds at least this opaque (0 to 255) count as a real background for the hover shade. */
+	private static final int SOLID_ENOUGH = 100;
+	/** Backgrounds darker than this (perceived brightness, 0 to 255) get the lightening shade. */
+	private static final int DARK_BELOW = 110;
+
 	public boolean hasGradient()
 	{
 		return gradientEnd != null;
+	}
+
+	/**
+	 * The translucent color laid over the label box while the mouse is over it.
+	 */
+	public Color hoverShade()
+	{
+		boolean darkBackground = background != null
+			&& background.getAlpha() >= SOLID_ENOUGH
+			&& brightness(background) < DARK_BELOW;
+		return darkBackground ? HOVER_LIGHTEN : HOVER_DARKEN;
+	}
+
+	static int brightness(Color color)
+	{
+		return (color.getRed() * 299 + color.getGreen() * 587 + color.getBlue() * 114) / 1000;
 	}
 
 	public static LabelStyle of(StyleSource source)

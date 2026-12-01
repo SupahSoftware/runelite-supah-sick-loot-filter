@@ -75,4 +75,27 @@ public interface SupahSickLootFilterConfig extends Config
 	{
 		return false;
 	}
+
+	@ConfigItem(
+		keyName = "onlyTakeable",
+		name = "Only takeable items",
+		description = "Ironmen and group ironmen: hide labels and loot beams of items you can't pick up "
+			+ "(other players' drops). Hold Alt to still see them dimmed. Does nothing on regular accounts.",
+		position = 5
+	)
+	default boolean onlyTakeable()
+	{
+		return false;
+	}
+
+	@ConfigItem(
+		keyName = "hoverHighlight",
+		name = "Highlight hovered label",
+		description = "Shade the label under the mouse: darker on light labels, lighter on dark backgrounds",
+		position = 6
+	)
+	default boolean hoverHighlight()
+	{
+		return true;
+	}
 }
