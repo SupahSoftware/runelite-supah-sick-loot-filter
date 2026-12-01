@@ -50,6 +50,8 @@ recolors right-click menu entries.
 
 - **Combat level:** only apply the rule when your combat level is `>=` or `<=` a value. Leave it blank for any
   level. That way one filter can work across characters, e.g. highlight mithril on your alt but hide it on your main.
+- **Loot beam:** puts a beam on the tile of matching items, in the label's text color. Off by default. When
+  several items on a tile have beams, the rule highest in the list picks the color.
 - **Style:** `Custom` gives the rule its own look (below). Pick a predefined style instead and the rule uses
   that, hiding its own color and look options.
 - **Gradient:** blend the label from the text color into a second color, left to right. A border
@@ -86,6 +88,11 @@ In the plugin's config:
   and right (default 8 px) and above and below (default 4 px). Both go from 0 to 20.
 - **Show despawn timer:** shows the seconds left before each item disappears next to its label, e.g.
   `Shrimps 35s`. Items that never despawn (world spawns) get no timer.
+- **Only takeable items:** for ironmen and group ironmen, hides labels and loot beams of items you can't
+  pick up (other players' drops), like Ground Items' "Takeable" filter. Hold Alt to still see them dimmed.
+  Does nothing on regular accounts.
+- **Highlight hovered label:** shades the label under the mouse, darker on light labels and lighter on
+  dark backgrounds. On by default.
 
 ## Development
 

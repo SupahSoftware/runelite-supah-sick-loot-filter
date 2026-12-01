@@ -8,10 +8,14 @@ import java.util.EnumSet;
 import java.util.Set;
 import javax.inject.Inject;
 import javax.swing.SwingUtilities;
+import net.runelite.api.GameState;
 import net.runelite.api.MenuAction;
 import net.runelite.api.MenuEntry;
 import net.runelite.api.events.FocusChanged;
+import net.runelite.api.events.GameStateChanged;
+import net.runelite.api.events.GameTick;
 import net.runelite.api.events.MenuEntryAdded;
+import net.runelite.client.callback.ClientThread;
 import net.runelite.client.config.ConfigManager;
 import net.runelite.client.eventbus.Subscribe;
 import net.runelite.client.events.ConfigChanged;
@@ -71,6 +75,12 @@ public class SupahSickLootFilterPlugin extends Plugin
 	@Inject
 	private ColorPickerManager colorPickerManager;
 
+	@Inject
+	private ClientThread clientThread;
+
+	@Inject
+	private LootBeams lootBeams;
+
 	private NavigationButton navButton;
 	private SupahSickLootFilterPanel panel;
 	private EditModeInput editModeInput;
@@ -102,6 +112,32 @@ public class SupahSickLootFilterPlugin extends Plugin
 		clientToolbar.removeNavigation(navButton);
 		overlayManager.remove(overlay);
 		editModeInput.unregister();
+		clientThread.invokeLater(lootBeams::clear);
+	}
+
+	@Subscribe
+	public void onGameTick(GameTick event)
+	{
+		if (config.enabled())
+		{
+			lootBeams.update();
+		}
+		else
+		{
+			lootBeams.clear();
+		}
+	}
+
+	/**
+	 * Beams belong to the loaded scene, so drop them whenever it goes away (loading, hopping, logout).
+	 */
+	@Subscribe
+	public void onGameStateChanged(GameStateChanged event)
+	{
+		if (event.getGameState() != GameState.LOGGED_IN)
+		{
+			lootBeams.clear();
+		}
 	}
 
 	@Subscribe

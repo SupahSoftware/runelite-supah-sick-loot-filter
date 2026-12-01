@@ -73,4 +73,20 @@ public class RuleOrderTest
 		assertSame(l.get(2), RuleOrder.elementAfter(l, l.get(1)));
 		assertNull(RuleOrder.elementAfter(l, l.get(2)));
 	}
+
+	@Test
+	public void higherPriorityPicksTheEarlierRule()
+	{
+		ItemFilterRule first = new ItemFilterRule();
+		ItemFilterRule second = new ItemFilterRule();
+		ItemFilterRule stray = new ItemFilterRule();
+		List<ItemFilterRule> rules = new ArrayList<>(Arrays.asList(first, second));
+
+		assertSame(first, RuleOrder.higherPriority(rules, first, second));
+		assertSame(first, RuleOrder.higherPriority(rules, second, first));
+		assertSame(second, RuleOrder.higherPriority(rules, null, second));
+		assertSame(second, RuleOrder.higherPriority(rules, second, null));
+		assertSame(second, RuleOrder.higherPriority(rules, stray, second));
+		assertNull(RuleOrder.higherPriority(rules, null, null));
+	}
 }

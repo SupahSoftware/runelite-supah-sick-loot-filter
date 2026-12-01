@@ -51,6 +51,25 @@ public final class RuleOrder
 		return i >= 0 && i + 1 < list.size() ? list.get(i + 1) : null;
 	}
 
+	/**
+	 * Whichever of a and b sits earlier in the list (null loses to anything, and so does an
+	 * element that isn't in the list).
+	 */
+	public static <T> T higherPriority(List<T> list, T a, T b)
+	{
+		if (a == null || b == null)
+		{
+			return a != null ? a : b;
+		}
+		int ia = indexOf(list, a);
+		int ib = indexOf(list, b);
+		if (ia < 0 || ib < 0)
+		{
+			return ia >= 0 ? a : b;
+		}
+		return ia <= ib ? a : b;
+	}
+
 	public static <T> int indexOf(List<T> list, T element)
 	{
 		for (int i = 0; i < list.size(); i++)

@@ -9,6 +9,7 @@ import javax.swing.BorderFactory;
 import javax.swing.Box;
 import javax.swing.BoxLayout;
 import javax.swing.JButton;
+import javax.swing.JCheckBox;
 import javax.swing.JComboBox;
 import javax.swing.JComponent;
 import javax.swing.JLabel;
@@ -49,6 +50,7 @@ class RuleRow extends PanelUi.FillWidthPanel
 	private final JButton colorButton;
 	private final JPanel optionsPanel;
 	private JPanel styleRow;
+	private JPanel lootBeamRow;
 	private final JPanel customStyleEditor;
 
 	RuleRow(ItemFilterRule rule, FilterRuleService service, ColorPickerManager pickers, boolean expanded, Listener listener)
@@ -84,6 +86,7 @@ class RuleRow extends PanelUi.FillWidthPanel
 		colorButton.setVisible(show && custom);
 		customStyleEditor.setVisible(show && custom);
 		styleRow.setVisible(show);
+		lootBeamRow.setVisible(show);
 		revalidate();
 	}
 
@@ -213,6 +216,12 @@ class RuleRow extends PanelUi.FillWidthPanel
 		styleRow = PanelUi.optionRow("Style");
 		styleRow.add(buildStylePicker());
 		panel.add(styleRow);
+
+		lootBeamRow = PanelUi.optionRow("Loot beam");
+		JCheckBox lootBeam = PanelUi.checkBox(rule.isLootBeam(), "Draw a loot beam in the label's text color on matching items");
+		lootBeam.addActionListener(e -> save(r -> r.setLootBeam(lootBeam.isSelected())));
+		lootBeamRow.add(lootBeam);
+		panel.add(lootBeamRow);
 
 		panel.add(customStyleEditor);
 
