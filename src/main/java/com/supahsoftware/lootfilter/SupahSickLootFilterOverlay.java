@@ -14,7 +14,6 @@ import net.runelite.api.Constants;
 import net.runelite.api.Perspective;
 import net.runelite.api.Point;
 import net.runelite.api.Tile;
-import net.runelite.api.TileItem;
 import net.runelite.api.gameval.VarbitID;
 import net.runelite.client.ui.overlay.Overlay;
 import net.runelite.client.ui.overlay.OverlayLayer;
@@ -33,6 +32,10 @@ class SupahSickLootFilterOverlay extends Overlay
 	/** While true, hidden items are shown too and every label gets an edit box. */
 	@Setter
 	private volatile boolean altHeld;
+
+	/** Set by double tapping Alt: draw no labels at all until the next Alt press. */
+	@Setter
+	private volatile boolean labelsHidden;
 
 	/** edit boxes drawn in the last frame, swapped in whole each frame. */
 	private volatile List<EditHitbox> editHitboxes = Collections.emptyList();
@@ -74,7 +77,7 @@ class SupahSickLootFilterOverlay extends Overlay
 		boolean editMode = altHeld;
 		List<EditHitbox> hitboxes = new ArrayList<>();
 
-		if (config.enabled())
+		if (config.enabled() && !labelsHidden)
 		{
 			FrameState frame = new FrameState(editMode,
 				LabelPadding.of(config.labelPaddingHorizontal(), config.labelPaddingVertical()),
@@ -109,23 +112,23 @@ class SupahSickLootFilterOverlay extends Overlay
 		int zOffset = (tile.getItemLayer() != null ? tile.getItemLayer().getHeight() : 0) + LABEL_HEIGHT_OFFSET;
 		int stackIndex = 0;
 
-		for (TileItem tileItem : tile.getGroundItems())
+		for (ItemGroups.Group group : GroundItemLookup.groupsOn(tile.getGroundItems(), frame.accountType))
 		{
-			GroundItem item = groundItemLookup.lookup(tileItem.getId(), tileItem.getQuantity());
+			GroundItem item = groundItemLookup.lookup(group.getItemId(), group.getTotalQuantity());
 			if (item == null)
 			{
 				continue;
 			}
 
 			ItemFilterRule rule = filterRuleService.findMatchingRule(item);
-			boolean takeable = Takeability.isTakeable(tileItem.getOwnership(), frame.accountType);
-			boolean hidden = ItemVisibility.isHidden(rule, takeable);
+			boolean hidden = ItemVisibility.isHidden(rule, group.isTakeable());
 			if (hidden && !editMode)
 			{
 				continue;
 			}
 
-			String text = item.getLabelText();
+			String text = ItemGroups.labelText(item.getName(), group.getTotalQuantity(), group.getPileCount(),
+				groundItemLookup.isStackable(group.getItemId()));
 			Point base = Perspective.getCanvasTextLocation(client, graphics, tile.getLocalLocation(), text, zOffset);
 			if (base == null)
 			{
@@ -138,7 +141,7 @@ class SupahSickLootFilterOverlay extends Overlay
 
 			if (config.showDespawnTimer())
 			{
-				int seconds = DespawnTimer.secondsLeft(tileItem.getDespawnTime(), client.getTickCount());
+				int seconds = DespawnTimer.secondsLeft(group.getSoonestDespawnTick(), client.getTickCount());
 				if (seconds > 0)
 				{
 					labelBox = LabelRenderer.drawTimer(graphics, labelBox, textY, DespawnTimer.label(seconds));

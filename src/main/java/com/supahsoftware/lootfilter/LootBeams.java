@@ -107,16 +107,15 @@ class LootBeams
 	{
 		List<ItemFilterRule> rules = filterRuleService.getRules();
 		ItemFilterRule best = null;
-		for (TileItem tileItem : items)
+		for (ItemGroups.Group group : GroundItemLookup.groupsOn(items, accountType))
 		{
-			GroundItem item = groundItemLookup.lookup(tileItem.getId(), tileItem.getQuantity());
+			GroundItem item = groundItemLookup.lookup(group.getItemId(), group.getTotalQuantity());
 			if (item == null)
 			{
 				continue;
 			}
 			ItemFilterRule rule = filterRuleService.findMatchingRule(item);
-			boolean takeable = Takeability.isTakeable(tileItem.getOwnership(), accountType);
-			if (ItemVisibility.hasLootBeam(rule, takeable))
+			if (ItemVisibility.hasLootBeam(rule, group.isTakeable()))
 			{
 				best = RuleOrder.higherPriority(rules, best, rule);
 			}

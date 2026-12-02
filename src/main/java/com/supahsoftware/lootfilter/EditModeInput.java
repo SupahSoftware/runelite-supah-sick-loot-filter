@@ -10,7 +10,8 @@ import net.runelite.client.input.MouseAdapter;
 import net.runelite.client.input.MouseManager;
 
 /**
- * Holding Alt puts the overlay in edit mode; clicking an edit box hands its hitbox to a callback
+ * Holding Alt puts the overlay in edit mode, and double tapping it hides every label until the
+ * next Alt press. Clicking an edit box hands its hitbox to a callback
  * (on the Swing thread) and keeps the click from reaching the game.
  */
 class EditModeInput
@@ -41,10 +42,16 @@ class EditModeInput
 		releaseAlt();
 	}
 
+	/**
+	 * Treats Alt as released, e.g. when the window loses focus. Hidden labels stay hidden.
+	 */
 	void releaseAlt()
 	{
+		altTaps.reset();
 		overlay.setAltHeld(false);
 	}
+
+	private final AltTaps altTaps = new AltTaps();
 
 	private final KeyListener altListener = new KeyListener()
 	{
@@ -58,6 +65,8 @@ class EditModeInput
 		{
 			if (e.getKeyCode() == KeyEvent.VK_ALT)
 			{
+				altTaps.press(e.getWhen());
+				overlay.setLabelsHidden(altTaps.isHidden());
 				overlay.setAltHeld(true);
 			}
 		}
@@ -67,7 +76,8 @@ class EditModeInput
 		{
 			if (e.getKeyCode() == KeyEvent.VK_ALT)
 			{
-				releaseAlt();
+				altTaps.release(e.getWhen());
+				overlay.setAltHeld(false);
 			}
 		}
 	};

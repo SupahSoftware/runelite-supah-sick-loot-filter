@@ -203,13 +203,6 @@ public class RuleMatcherTest
 	}
 
 	@Test
-	public void labelTextShowsQuantityOnlyForStacks()
-	{
-		assertEquals("Bones", new GroundItem("Bones", 1, 0, 0).getLabelText());
-		assertEquals("Coins (500)", new GroundItem("Coins", 500, 1, 0).getLabelText());
-	}
-
-	@Test
 	public void mixedRuleTypesUseListOrder()
 	{
 		ItemFilterRule hideBones = rule("bones", ItemFilterRule.Comparator.GREATER_THAN, 1);

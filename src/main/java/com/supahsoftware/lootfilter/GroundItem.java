@@ -3,7 +3,8 @@ package com.supahsoftware.lootfilter;
 import lombok.Value;
 
 /**
- * What the matcher needs to know about one ground item stack, plus who is looking at it.
+ * What the matcher needs to know about one ground item (all its piles on a tile together), plus
+ * who is looking at it.
  */
 @Value
 public class GroundItem
@@ -18,13 +19,5 @@ public class GroundItem
 	public long getStackValue()
 	{
 		return unitPrice * quantity;
-	}
-
-	/**
-	 * What the ground label says, e.g. "Coins (500)". Single items show just the name.
-	 */
-	public String getLabelText()
-	{
-		return quantity > 1 ? name + " (" + quantity + ")" : name;
 	}
 }

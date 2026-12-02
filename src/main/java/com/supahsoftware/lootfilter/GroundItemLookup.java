@@ -1,5 +1,6 @@
 package com.supahsoftware.lootfilter;
 
+import java.util.ArrayList;
 import java.util.List;
 import javax.inject.Inject;
 import javax.inject.Singleton;
@@ -43,10 +44,30 @@ class GroundItemLookup
 		return new GroundItem(name, quantity, unitPrice, combatLevel);
 	}
 
+	boolean isStackable(int itemId)
+	{
+		return itemManager.getItemComposition(itemId).isStackable();
+	}
+
 	/**
-	 * Quantity of the first stack of an item on a scene tile, or 1 if it can't be found.
+	 * A tile's items with separate piles of the same item merged, see {@link ItemGroups}.
 	 */
-	int quantityAt(int itemId, int sceneX, int sceneY)
+	static List<ItemGroups.Group> groupsOn(List<TileItem> items, int accountType)
+	{
+		List<ItemGroups.Pile> piles = new ArrayList<>(items.size());
+		for (TileItem item : items)
+		{
+			piles.add(new ItemGroups.Pile(item.getId(), item.getQuantity(), item.getDespawnTime(),
+				Takeability.isTakeable(item.getOwnership(), accountType)));
+		}
+		return ItemGroups.group(piles);
+	}
+
+	/**
+	 * Total quantity of an item across all its piles on a scene tile, or 1 if it can't be found.
+	 * Matches what the grouped label is judged on.
+	 */
+	int totalQuantityAt(int itemId, int sceneX, int sceneY)
 	{
 		if (sceneX < 0 || sceneY < 0 || sceneX >= Constants.SCENE_SIZE || sceneY >= Constants.SCENE_SIZE)
 		{
@@ -55,16 +76,17 @@ class GroundItemLookup
 
 		Tile tile = client.getScene().getTiles()[client.getPlane()][sceneX][sceneY];
 		List<TileItem> items = tile != null ? tile.getGroundItems() : null;
+		long total = 0;
 		if (items != null)
 		{
 			for (TileItem item : items)
 			{
 				if (item.getId() == itemId)
 				{
-					return item.getQuantity();
+					total += item.getQuantity();
 				}
 			}
 		}
-		return 1;
+		return total > 0 ? (int) Math.min(total, Integer.MAX_VALUE) : 1;
 	}
 }

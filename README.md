@@ -78,6 +78,15 @@ label gets an **edit** box. Clicking it opens the panel on the rule that decided
 only that rule expanded. If only the Default rule matched, it adds a new item name rule for that exact
 item at the top.
 
+**Double tap Alt** to hide every label at once. Press Alt again (tap or hold) to bring them back.
+Loot beams and right-click menu colors stay as they are.
+
+## Grouped piles
+
+Separate piles of the same item on one tile share a single label. Five Trout show as `Trout x5`, and
+three piles of coins show as one stack, `Coins (300)`. Rules judge the whole group, so quantity and GE
+value conditions see the total. The despawn timer shows the pile that disappears first.
+
 ## Settings
 
 In the plugin's config:

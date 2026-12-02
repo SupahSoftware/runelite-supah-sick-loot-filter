@@ -182,7 +182,7 @@ public class SupahSickLootFilterPlugin extends Plugin
 		}
 
 		int itemId = menuEntry.getIdentifier();
-		int quantity = groundItemLookup.quantityAt(itemId, event.getActionParam0(), event.getActionParam1());
+		int quantity = groundItemLookup.totalQuantityAt(itemId, event.getActionParam0(), event.getActionParam1());
 		GroundItem item = groundItemLookup.lookup(itemId, quantity);
 		ItemFilterRule matched = item != null ? filterRuleService.findMatchingRule(item) : null;
 		if (matched != null && !matched.isDefaultRule() && matched.getAction() == ItemFilterRule.Action.SHOW)
