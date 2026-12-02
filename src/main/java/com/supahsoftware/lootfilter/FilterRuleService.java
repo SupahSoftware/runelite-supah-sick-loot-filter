@@ -3,6 +3,7 @@ package com.supahsoftware.lootfilter;
 import com.google.gson.Gson;
 import com.google.gson.reflect.TypeToken;
 import java.lang.reflect.Type;
+import java.util.ArrayList;
 import java.util.Collections;
 import java.util.List;
 import java.util.concurrent.CopyOnWriteArrayList;
@@ -54,6 +55,37 @@ public class FilterRuleService
 	public void ensureDefaults()
 	{
 		DefaultEntries.ensure(rules, styles);
+	}
+
+	/**
+	 * Everything (rules and styles) as shareable JSON.
+	 */
+	public String exportJson()
+	{
+		return FilterTransfer.toJson(gson, rules, styles);
+	}
+
+	/**
+	 * Reads an export without changing anything, so the caller can confirm first.
+	 */
+	FilterTransfer.Filter readImport(String json) throws FilterTransfer.ImportException
+	{
+		return FilterTransfer.fromJson(gson, json);
+	}
+
+	/**
+	 * Replaces every rule and style with an imported filter and saves.
+	 */
+	void replaceWith(FilterTransfer.Filter filter)
+	{
+		List<ItemFilterRule> newRules = new ArrayList<>(filter.getRules());
+		List<LabelStylePreset> newStyles = new ArrayList<>(filter.getStyles());
+		DefaultEntries.ensure(newRules, newStyles);
+		rules.clear();
+		rules.addAll(newRules);
+		styles.clear();
+		styles.addAll(newStyles);
+		save();
 	}
 
 	public void save()

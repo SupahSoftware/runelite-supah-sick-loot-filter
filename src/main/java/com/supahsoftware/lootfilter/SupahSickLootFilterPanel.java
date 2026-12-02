@@ -50,6 +50,7 @@ public class SupahSickLootFilterPanel extends PluginPanel
 		top.setBackground(ColorScheme.DARK_GRAY_COLOR);
 		top.add(groundItemsWarning, BorderLayout.NORTH);
 		top.add(tabBar, BorderLayout.CENTER);
+		top.add(new TransferBar(service, this::reload), BorderLayout.SOUTH);
 		add(top, BorderLayout.NORTH);
 
 		cardPanel.setBackground(ColorScheme.DARK_GRAY_COLOR);

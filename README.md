@@ -71,6 +71,12 @@ background, plus a live preview. Any rule can use one, so changing the style res
 uses it. Deleting a style sends its rules back to their own custom look. The built-in **Default** style
 can be recolored but not renamed or deleted.
 
+## Sharing a filter
+
+**Export** (at the top of the panel) copies all your rules and styles to the clipboard as JSON, ready
+to paste to a friend. To use one you got, copy it and press **Import**. Importing **replaces all your
+rules and styles**, so it asks first.
+
 ## Hold Alt
 
 While you hold **Alt**, every ground item gets a label, including hidden ones (shown dimmed), and each
