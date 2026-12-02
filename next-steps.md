@@ -1,17 +1,13 @@
 # Next steps
 
-**Status:** v1.0.0 submitted to the Plugin Hub. Since then: permanent Default rule and style, gradient
-borders, roomier labels, background opacity slider, persistent recent colors, clearer checkboxes,
-despawn timer, readable selected tab, horizontal and vertical padding, takeable-only filter,
-per-rule loot beams.
-Compiles and unit tests pass; not yet tried in the client.
+**Status:** v1.0.0 is live on the Plugin Hub (merged 2026-12-01). v1.1.0 adds the permanent Default rule
+and style, gradient borders, background opacity, persistent recent colors, despawn timer, padding
+settings, takeable-only filter and per-rule loot beams. Its update PR to the Plugin Hub is open.
 
 ## Up next
-- [ ] Try the latest build in a dev client (`./gradlew run`): beams, takeable filter (on an ironman), padding
-- [ ] Bump `commit=` on the Plugin Hub PR to ship these with the first release
-- [ ] Plugin Hub PR [runelite/plugin-hub#21622](https://github.com/runelite/plugin-hub/pull/21622) is open: watch CI and reviewer comments
-- [ ] Fixes for the review: push here, then bump `commit=` on the same PR (fork checkout: `~/Repositories/plugin-hub`, branch `supahsoftware/supah-sick-loot-filter`)
-- [ ] Releasing updates after merge: new plugin-hub PR that only bumps `commit=`
+- [ ] Watch the v1.1.0 update PR on runelite/plugin-hub: CI and reviewer comments
+- [ ] Fixes for the review: push here, then bump `commit=` on the same PR (fork checkout: `~/Repositories/plugin-hub`)
+- [ ] Future releases: bump `version` in `build.gradle` and `runelite-plugin.properties`, then a new plugin-hub PR that only bumps `commit=`
 - [ ] Maybe: show the gradient in right-click menu entries too (menus only get the flat text color today)
 
 See [README.md](README.md) for how rules, styles and options work.
