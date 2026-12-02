@@ -96,9 +96,9 @@ public class DefaultEntriesTest
 		rune.setItemName("rune");
 		rules.add(0, rune);
 
-		GroundItem bones = new GroundItem("Bones", 1, 0, 3);
+		GroundItem bones = new GroundItem("Bones", 1, 0);
 		assertSame(rules.get(1), RuleMatcher.findMatchingRule(rules, bones));
-		assertSame(rune, RuleMatcher.findMatchingRule(rules, new GroundItem("Rune bar", 1, 0, 3)));
+		assertSame(rune, RuleMatcher.findMatchingRule(rules, new GroundItem("Rune bar", 1, 0)));
 
 		LabelStyle style = LabelStyle.forRule(rules.get(1), styles);
 		assertEquals(Color.WHITE, style.getTextColor());

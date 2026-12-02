@@ -3,8 +3,7 @@ package com.supahsoftware.lootfilter;
 import lombok.Value;
 
 /**
- * What the matcher needs to know about one ground item (all its piles on a tile together), plus
- * who is looking at it.
+ * What the matcher needs to know about one ground item (all its piles on a tile together).
  */
 @Value
 public class GroundItem
@@ -13,8 +12,6 @@ public class GroundItem
 	int quantity;
 	/** GE price of a single item. 0 when untradeable or unknown. */
 	long unitPrice;
-	/** Combat level of the local player, 0 if unknown. */
-	int combatLevel;
 
 	public long getStackValue()
 	{

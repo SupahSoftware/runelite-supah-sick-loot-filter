@@ -6,7 +6,6 @@ import javax.inject.Inject;
 import javax.inject.Singleton;
 import net.runelite.api.Client;
 import net.runelite.api.Constants;
-import net.runelite.api.Player;
 import net.runelite.api.Tile;
 import net.runelite.api.TileItem;
 import net.runelite.client.game.ItemManager;
@@ -39,9 +38,7 @@ class GroundItemLookup
 		}
 
 		long unitPrice = itemManager.getItemPrice(itemManager.canonicalize(itemId));
-		Player player = client.getLocalPlayer();
-		int combatLevel = player != null ? player.getCombatLevel() : 0;
-		return new GroundItem(name, quantity, unitPrice, combatLevel);
+		return new GroundItem(name, quantity, unitPrice);
 	}
 
 	boolean isStackable(int itemId)

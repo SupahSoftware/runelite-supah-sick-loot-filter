@@ -24,7 +24,6 @@ recolors right-click menu entries.
 | Control | What it does |
 | --- | --- |
 | Item name | Which items the rule applies to (see matching below) |
-| `>=` / `<=` + number | Stack quantity condition, e.g. `coins >= 10000` |
 
 ### GE value rules
 
@@ -48,8 +47,8 @@ recolors right-click menu entries.
 
 ### More options (▾)
 
-- **Combat level:** only apply the rule when your combat level is `>=` or `<=` a value. Leave it blank for any
-  level. That way one filter can work across characters, e.g. highlight mithril on your alt but hide it on your main.
+- **Quantity** (item name rules): `>=` or `<=` a stack size, e.g. `Coins <= 1000` to hide small coin drops.
+  Defaults to `>= 1`, which matches any amount.
 - **Loot beam:** puts a beam on the tile of matching items, in the label's text color. Off by default. When
   several items on a tile have beams, the rule highest in the list picks the color.
 - **Style:** `Custom` gives the rule its own look (below). Pick a predefined style instead and the rule uses

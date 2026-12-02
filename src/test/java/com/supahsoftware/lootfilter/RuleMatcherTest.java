@@ -21,9 +21,9 @@ public class RuleMatcherTest
 		return rule;
 	}
 
-	private static GroundItem item(String name, int quantity, int combatLevel)
+	private static GroundItem item(String name, int quantity)
 	{
-		return new GroundItem(name, quantity, 0, combatLevel);
+		return new GroundItem(name, quantity, 0);
 	}
 
 	private static ItemFilterRule geRule(ItemFilterRule.Comparator comparator, long value)
@@ -81,19 +81,19 @@ public class RuleMatcherTest
 	public void emptyNameRuleNeverMatches()
 	{
 		assertNull(RuleMatcher.findMatchingRule(
-			Collections.singletonList(rule("", ItemFilterRule.Comparator.GREATER_THAN, 1)), item("Coins", 5, 100)));
+			Collections.singletonList(rule("", ItemFilterRule.Comparator.GREATER_THAN, 1)), item("Coins", 5)));
 	}
 
 	@Test
 	public void quantityComparators()
 	{
 		ItemFilterRule atLeast = rule("coins", ItemFilterRule.Comparator.GREATER_THAN, 100);
-		assertTrue(RuleMatcher.matches(atLeast, item("Coins", 100, 100)));
-		assertFalse(RuleMatcher.matches(atLeast, item("Coins", 99, 100)));
+		assertTrue(RuleMatcher.matches(atLeast, item("Coins", 100)));
+		assertFalse(RuleMatcher.matches(atLeast, item("Coins", 99)));
 
 		ItemFilterRule atMost = rule("coins", ItemFilterRule.Comparator.LESS_THAN, 100);
-		assertTrue(RuleMatcher.matches(atMost, item("Coins", 100, 100)));
-		assertFalse(RuleMatcher.matches(atMost, item("Coins", 101, 100)));
+		assertTrue(RuleMatcher.matches(atMost, item("Coins", 100)));
+		assertFalse(RuleMatcher.matches(atMost, item("Coins", 101)));
 	}
 
 	@Test
@@ -101,51 +101,8 @@ public class RuleMatcherTest
 	{
 		ItemFilterRule small = rule("coins", ItemFilterRule.Comparator.LESS_THAN, 10);
 		ItemFilterRule any = rule("coins", ItemFilterRule.Comparator.GREATER_THAN, 1);
-		assertSame(small, RuleMatcher.findMatchingRule(Arrays.asList(small, any), item("Coins", 5, 100)));
-		assertSame(any, RuleMatcher.findMatchingRule(Arrays.asList(small, any), item("Coins", 50, 100)));
-	}
-
-	@Test
-	public void noCombatLevelMeansAnyLevel()
-	{
-		ItemFilterRule r = rule("mithril", ItemFilterRule.Comparator.GREATER_THAN, 1);
-		assertTrue(RuleMatcher.matches(r, item("Mithril bar", 1, 3)));
-		assertTrue(RuleMatcher.matches(r, item("Mithril bar", 1, 126)));
-	}
-
-	@Test
-	public void combatLevelAtMostOnlyMatchesAlts()
-	{
-		ItemFilterRule r = rule("mithril", ItemFilterRule.Comparator.GREATER_THAN, 1);
-		r.setLevelComparator(ItemFilterRule.Comparator.LESS_THAN);
-		r.setCombatLevel(40);
-		assertTrue(RuleMatcher.matches(r, item("Mithril bar", 1, 40)));
-		assertTrue(RuleMatcher.matches(r, item("Mithril bar", 1, 12)));
-		assertFalse(RuleMatcher.matches(r, item("Mithril bar", 1, 41)));
-	}
-
-	@Test
-	public void combatLevelAtLeast()
-	{
-		ItemFilterRule r = rule("mithril", ItemFilterRule.Comparator.GREATER_THAN, 1);
-		r.setLevelComparator(ItemFilterRule.Comparator.GREATER_THAN);
-		r.setCombatLevel(100);
-		assertTrue(RuleMatcher.matches(r, item("Mithril bar", 1, 100)));
-		assertFalse(RuleMatcher.matches(r, item("Mithril bar", 1, 99)));
-	}
-
-	@Test
-	public void levelMismatchFallsThroughToNextRule()
-	{
-		ItemFilterRule altOnly = rule("mithril", ItemFilterRule.Comparator.GREATER_THAN, 1);
-		altOnly.setAction(ItemFilterRule.Action.SHOW);
-		altOnly.setLevelComparator(ItemFilterRule.Comparator.LESS_THAN);
-		altOnly.setCombatLevel(40);
-		ItemFilterRule hideAll = rule("mithril", ItemFilterRule.Comparator.GREATER_THAN, 1);
-		hideAll.setAction(ItemFilterRule.Action.HIDE);
-
-		assertSame(altOnly, RuleMatcher.findMatchingRule(Arrays.asList(altOnly, hideAll), item("Mithril bar", 1, 30)));
-		assertSame(hideAll, RuleMatcher.findMatchingRule(Arrays.asList(altOnly, hideAll), item("Mithril bar", 1, 110)));
+		assertSame(small, RuleMatcher.findMatchingRule(Arrays.asList(small, any), item("Coins", 5)));
+		assertSame(any, RuleMatcher.findMatchingRule(Arrays.asList(small, any), item("Coins", 50)));
 	}
 
 	@Test
@@ -153,25 +110,25 @@ public class RuleMatcherTest
 	{
 		ItemFilterRule atLeast = geRule(ItemFilterRule.Comparator.GREATER_THAN, 10_000);
 		// 3 x 4,000 = 12,000
-		assertTrue(RuleMatcher.matches(atLeast, new GroundItem("Rune bar", 3, 4_000, 100)));
+		assertTrue(RuleMatcher.matches(atLeast, new GroundItem("Rune bar", 3, 4_000)));
 		// 2 x 4,000 = 8,000
-		assertFalse(RuleMatcher.matches(atLeast, new GroundItem("Rune bar", 2, 4_000, 100)));
+		assertFalse(RuleMatcher.matches(atLeast, new GroundItem("Rune bar", 2, 4_000)));
 	}
 
 	@Test
 	public void geValueAtMost()
 	{
 		ItemFilterRule cheap = geRule(ItemFilterRule.Comparator.LESS_THAN, 500);
-		assertTrue(RuleMatcher.matches(cheap, new GroundItem("Bones", 1, 100, 100)));
-		assertTrue(RuleMatcher.matches(cheap, new GroundItem("Untradeable thing", 1, 0, 100)));
-		assertFalse(RuleMatcher.matches(cheap, new GroundItem("Bones", 10, 100, 100)));
+		assertTrue(RuleMatcher.matches(cheap, new GroundItem("Bones", 1, 100)));
+		assertTrue(RuleMatcher.matches(cheap, new GroundItem("Untradeable thing", 1, 0)));
+		assertFalse(RuleMatcher.matches(cheap, new GroundItem("Bones", 10, 100)));
 	}
 
 	@Test
 	public void geValueHandlesHugeStacksWithoutOverflow()
 	{
 		ItemFilterRule rich = geRule(ItemFilterRule.Comparator.GREATER_THAN, 3_000_000_000L);
-		assertTrue(RuleMatcher.matches(rich, new GroundItem("Platinum token", Integer.MAX_VALUE, 1_000, 100)));
+		assertTrue(RuleMatcher.matches(rich, new GroundItem("Platinum token", Integer.MAX_VALUE, 1_000)));
 	}
 
 	@Test
@@ -180,17 +137,15 @@ public class RuleMatcherTest
 		ItemFilterRule r = geRule(ItemFilterRule.Comparator.GREATER_THAN, 1);
 		r.setItemName("");
 		r.setQuantity(999);
-		assertTrue(RuleMatcher.matches(r, new GroundItem("Anything", 1, 5, 100)));
+		assertTrue(RuleMatcher.matches(r, new GroundItem("Anything", 1, 5)));
 	}
 
 	@Test
-	public void geRuleRespectsCombatLevel()
+	public void oldCombatLevelSettingsAreIgnored()
 	{
-		ItemFilterRule r = geRule(ItemFilterRule.Comparator.GREATER_THAN, 1);
-		r.setLevelComparator(ItemFilterRule.Comparator.LESS_THAN);
-		r.setCombatLevel(50);
-		assertTrue(RuleMatcher.matches(r, new GroundItem("Coins", 10, 1, 30)));
-		assertFalse(RuleMatcher.matches(r, new GroundItem("Coins", 10, 1, 90)));
+		ItemFilterRule old = new com.google.gson.Gson().fromJson(
+			"{\"itemName\":\"mithril\",\"levelComparator\":\"LESS_THAN\",\"combatLevel\":40}", ItemFilterRule.class);
+		assertTrue(RuleMatcher.matches(old, item("Mithril bar", 1)));
 	}
 
 	@Test
@@ -209,7 +164,7 @@ public class RuleMatcherTest
 		hideBones.setAction(ItemFilterRule.Action.HIDE);
 		ItemFilterRule cheapShow = geRule(ItemFilterRule.Comparator.LESS_THAN, 1_000);
 
-		GroundItem bones = new GroundItem("Bones", 1, 100, 100);
+		GroundItem bones = new GroundItem("Bones", 1, 100);
 		assertSame(hideBones, RuleMatcher.findMatchingRule(Arrays.asList(hideBones, cheapShow), bones));
 		assertSame(cheapShow, RuleMatcher.findMatchingRule(Arrays.asList(cheapShow, hideBones), bones));
 	}

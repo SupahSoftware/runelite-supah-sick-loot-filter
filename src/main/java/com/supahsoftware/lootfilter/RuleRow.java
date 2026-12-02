@@ -160,15 +160,6 @@ class RuleRow extends PanelUi.FillWidthPanel
 			text -> save(r -> r.setItemName(text))));
 		row.add(primaryField);
 		row.add(PanelUi.hgap());
-
-		row.add(PanelUi.comparatorToggle(rule.getComparator(), c -> save(r -> r.setComparator(c)), "Stack quantity condition"));
-		row.add(PanelUi.hgap());
-
-		JTextField quantity = PanelUi.textField("1", rule.getQuantity() > 0 ? String.valueOf(rule.getQuantity()) : "",
-			"Stack quantity", text -> save(r -> r.setQuantity(RuleInputs.parseQuantity(text))));
-		PanelUi.fixSize(quantity, 32, 22);
-		row.add(quantity);
-		row.add(PanelUi.hgap());
 	}
 
 	private void addDefaultControls(JPanel row)
@@ -208,9 +199,9 @@ class RuleRow extends PanelUi.FillWidthPanel
 		panel.setBackground(ColorScheme.DARKER_GRAY_COLOR);
 		panel.setBorder(new EmptyBorder(0, 14, 4, 4));
 
-		if (!rule.isDefaultRule())
+		if (rule.getType() == ItemFilterRule.RuleType.ITEM_NAME)
 		{
-			panel.add(buildCombatLevelRow());
+			panel.add(buildQuantityRow());
 		}
 
 		styleRow = PanelUi.optionRow("Style");
@@ -232,17 +223,16 @@ class RuleRow extends PanelUi.FillWidthPanel
 		return panel;
 	}
 
-	private JPanel buildCombatLevelRow()
+	private JPanel buildQuantityRow()
 	{
-		JPanel levelRow = PanelUi.optionRow("Combat level");
-		levelRow.add(PanelUi.comparatorToggle(rule.getLevelComparator(), c -> save(r -> r.setLevelComparator(c)), "Combat level condition"));
-		levelRow.add(PanelUi.hgap());
-		JTextField level = PanelUi.textField("any", rule.getCombatLevel() > 0 ? String.valueOf(rule.getCombatLevel()) : "",
-			"Only apply this rule when your combat level matches. Blank means any level.",
-			text -> save(r -> r.setCombatLevel(RuleInputs.parseCombatLevel(text))));
-		PanelUi.fixSize(level, 36, 20);
-		levelRow.add(level);
-		return levelRow;
+		JPanel quantityRow = PanelUi.optionRow("Quantity");
+		quantityRow.add(PanelUi.comparatorToggle(rule.getComparator(), c -> save(r -> r.setComparator(c)), "Stack quantity condition"));
+		quantityRow.add(PanelUi.hgap());
+		JTextField quantity = PanelUi.textField("1", rule.getQuantity() > 0 ? String.valueOf(rule.getQuantity()) : "",
+			"Stack quantity, e.g. <= 1000 coins", text -> save(r -> r.setQuantity(RuleInputs.parseQuantity(text))));
+		PanelUi.fixSize(quantity, 80, 20);
+		quantityRow.add(quantity);
+		return quantityRow;
 	}
 
 	private JPanel buildDeleteRow()

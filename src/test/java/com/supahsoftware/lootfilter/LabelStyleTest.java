@@ -135,8 +135,6 @@ public class LabelStyleTest
 
 		assertEquals("Coins", rule.getItemName());
 		assertEquals(ItemFilterRule.Action.SHOW, rule.getAction());
-		assertEquals(0, rule.getCombatLevel());
-		assertEquals(ItemFilterRule.Comparator.GREATER_THAN, rule.getLevelComparator());
 		assertFalse(rule.isGradient());
 		assertFalse(rule.isBorder());
 		assertFalse(rule.isBackground());

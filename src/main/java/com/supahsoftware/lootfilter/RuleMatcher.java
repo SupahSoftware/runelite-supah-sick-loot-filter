@@ -33,25 +33,15 @@ public final class RuleMatcher
 			return true;
 		}
 
-		boolean conditionMet;
 		if (rule.getType() == ItemFilterRule.RuleType.GE_VALUE)
 		{
-			conditionMet = compare(rule.getGeComparator(), item.getStackValue(), rule.getGeValue());
-		}
-		else
-		{
-			String pattern = rule.getItemName();
-			conditionMet = pattern != null && !pattern.isEmpty()
-				&& nameMatches(item.getName(), pattern)
-				&& compare(rule.getComparator(), item.getQuantity(), rule.getQuantity());
+			return compare(rule.getGeComparator(), item.getStackValue(), rule.getGeValue());
 		}
 
-		if (!conditionMet)
-		{
-			return false;
-		}
-
-		return rule.getCombatLevel() <= 0 || compare(rule.getLevelComparator(), item.getCombatLevel(), rule.getCombatLevel());
+		String pattern = rule.getItemName();
+		return pattern != null && !pattern.isEmpty()
+			&& nameMatches(item.getName(), pattern)
+			&& compare(rule.getComparator(), item.getQuantity(), rule.getQuantity());
 	}
 
 	static boolean compare(ItemFilterRule.Comparator comparator, long actual, long threshold)
