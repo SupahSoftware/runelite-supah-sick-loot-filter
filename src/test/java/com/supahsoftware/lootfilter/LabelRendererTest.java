@@ -113,17 +113,30 @@ public class LabelRendererTest
 	}
 
 	@Test
-	public void tracerHeadStartsAtTheTopLeftAndMoves()
+	public void tracerIsWideAtTheHeadAndTapersDownTheTail()
 	{
-		BufferedImage start = new BufferedImage(200, 60, BufferedImage.TYPE_INT_ARGB);
-		Rectangle box = drawAt(start, withEffect(LabelEffect.TRACER, null), 0);
-		assertEquals(255, alpha(start, box.x, box.y));
-		// Without a border, the far side of the box is untouched while the head is at the start
-		assertEquals(0, alpha(start, box.x + box.width - 1, box.y + box.height / 2));
+		// Find where the head sits halfway along the top edge, and time a frame for it
+		BufferedImage probe = new BufferedImage(200, 60, BufferedImage.TYPE_INT_ARGB);
+		Rectangle box = drawAt(probe, withEffect(LabelEffect.NONE, null), 0);
+		float perimeter = EffectMath.perimeter(box);
+		int headX = box.x + (box.width - 1) / 2;
+		long now = (long) ((headX - box.x) / perimeter * EffectMath.TRACER_LAP_MS);
 
-		BufferedImage later = new BufferedImage(200, 60, BufferedImage.TYPE_INT_ARGB);
-		drawAt(later, withEffect(LabelEffect.TRACER, null), EffectMath.TRACER_LAP_MS / 2);
-		assertTrue(alpha(later, box.x, box.y) < 255);
+		BufferedImage image = new BufferedImage(200, 60, BufferedImage.TYPE_INT_ARGB);
+		drawAt(image, withEffect(LabelEffect.TRACER, null), now);
+
+		// Three pixels thick at the head: just outside, on and just inside the top edge
+		assertTrue(alpha(image, headX - 1, box.y - 1) > 100);
+		assertTrue(alpha(image, headX - 1, box.y) > 200);
+		assertTrue(alpha(image, headX - 1, box.y + 1) > 100);
+
+		// Far down the tail it's thin and faint
+		int tailX = headX - Math.round(perimeter * EffectMath.TRACER_TAIL) + 3;
+		assertTrue(alpha(image, tailX, box.y) < 60);
+		assertEquals(0, alpha(image, tailX, box.y - 1));
+
+		// Without a border, the far side of the box is untouched
+		assertEquals(0, alpha(image, box.x + box.width - 1, box.y + box.height - 1));
 	}
 
 	@Test

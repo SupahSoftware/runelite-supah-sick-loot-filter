@@ -18,6 +18,9 @@ final class EffectMath
 	static final long TRACER_LAP_MS = 1800;
 	/** The tracer's tail, as a share of the box's perimeter. */
 	static final float TRACER_TAIL = 0.35f;
+	/** The tracer's width at its head, tapering to {@link #TRACER_END_WIDTH} at the end of the tail. */
+	static final float TRACER_HEAD_WIDTH = 3f;
+	static final float TRACER_END_WIDTH = 0.6f;
 
 	/** One full breath of the pulse and glow. */
 	static final long PULSE_PERIOD_MS = 1400;
@@ -45,6 +48,15 @@ final class EffectMath
 	static float tracerProgress(long now)
 	{
 		return (now % TRACER_LAP_MS) / (float) TRACER_LAP_MS;
+	}
+
+	/**
+	 * How wide the tracer is at a point along it, from 0 (the end of the tail) to 1 (the head).
+	 */
+	static float tracerWidth(float alongTail)
+	{
+		float t = Math.max(0f, Math.min(1f, alongTail));
+		return TRACER_END_WIDTH + (TRACER_HEAD_WIDTH - TRACER_END_WIDTH) * t;
 	}
 
 	/**

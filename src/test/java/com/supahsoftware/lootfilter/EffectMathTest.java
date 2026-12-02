@@ -60,6 +60,15 @@ public class EffectMathTest
 	}
 
 	@Test
+	public void tracerTapersFromHeadToTail()
+	{
+		assertEquals(EffectMath.TRACER_HEAD_WIDTH, EffectMath.tracerWidth(1f), EPSILON);
+		assertEquals(EffectMath.TRACER_END_WIDTH, EffectMath.tracerWidth(0f), EPSILON);
+		assertTrue(EffectMath.tracerWidth(0.5f) < EffectMath.tracerWidth(0.6f));
+		assertEquals(EffectMath.TRACER_HEAD_WIDTH, EffectMath.tracerWidth(7f), EPSILON);
+	}
+
+	@Test
 	public void breathingStaysInRange()
 	{
 		long period = 1000;

@@ -6,7 +6,10 @@ import java.awt.Composite;
 import java.awt.Graphics2D;
 import java.awt.Paint;
 import java.awt.Rectangle;
+import java.awt.RenderingHints;
 import java.awt.Stroke;
+import java.awt.geom.Ellipse2D;
+import java.awt.geom.Line2D;
 import java.awt.geom.Point2D;
 
 /**
@@ -82,7 +85,8 @@ final class EffectRenderer
 	}
 
 	/**
-	 * A comet: pixels along the border behind the head, fading out over the tail.
+	 * A comet running along the border: wide and bright at the head, tapering thinner and fainter
+	 * down the tail. Drawn as one short segment per pixel of tail, smoothed.
 	 */
 	private static void drawTracer(Graphics2D g, Rectangle box, long now)
 	{
@@ -94,13 +98,34 @@ final class EffectRenderer
 		float head = EffectMath.tracerProgress(now) * perimeter;
 		int tail = Math.max(4, Math.round(perimeter * EffectMath.TRACER_TAIL));
 
+		Object previousAntialias = g.getRenderingHint(RenderingHints.KEY_ANTIALIASING);
+		Stroke previousStroke = g.getStroke();
+		g.setRenderingHint(RenderingHints.KEY_ANTIALIASING, RenderingHints.VALUE_ANTIALIAS_ON);
+
+		// Tail end first, so the brighter segments land on top
 		for (int i = tail - 1; i >= 0; i--)
 		{
-			Point2D.Float p = EffectMath.pointOnBorder(box, head - i);
-			float strength = 1f - i / (float) tail;
-			int size = i < 3 ? 2 : 1;
-			withAlpha(g, strength * strength, () -> g.fillRect(Math.round(p.x), Math.round(p.y), size, size));
+			Point2D.Float from = pixelCenter(EffectMath.pointOnBorder(box, head - i - 1));
+			Point2D.Float to = pixelCenter(EffectMath.pointOnBorder(box, head - i));
+			float alongTail = 1f - i / (float) tail;
+			g.setStroke(new BasicStroke(EffectMath.tracerWidth(alongTail), BasicStroke.CAP_BUTT, BasicStroke.JOIN_ROUND));
+			withAlpha(g, alongTail * alongTail, () -> g.draw(new Line2D.Float(from, to)));
 		}
+
+		// A round nose on the head
+		Point2D.Float nose = pixelCenter(EffectMath.pointOnBorder(box, head));
+		float r = EffectMath.TRACER_HEAD_WIDTH / 2;
+		g.fill(new Ellipse2D.Float(nose.x - r, nose.y - r, r * 2, r * 2));
+
+		g.setStroke(previousStroke);
+		g.setRenderingHint(RenderingHints.KEY_ANTIALIASING,
+			previousAntialias != null ? previousAntialias : RenderingHints.VALUE_ANTIALIAS_DEFAULT);
+	}
+
+	/** Border points are pixel corners; the 1px border itself runs through pixel centers. */
+	private static Point2D.Float pixelCenter(Point2D.Float p)
+	{
+		return new Point2D.Float(p.x + 0.5f, p.y + 0.5f);
 	}
 
 	private static void drawGlow(Graphics2D g, Rectangle box, long now)
