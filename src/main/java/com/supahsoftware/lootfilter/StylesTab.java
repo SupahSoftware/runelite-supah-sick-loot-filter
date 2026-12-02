@@ -17,6 +17,7 @@ import javax.swing.JComponent;
 import javax.swing.JOptionPane;
 import javax.swing.JPanel;
 import javax.swing.JTextField;
+import javax.swing.Timer;
 import javax.swing.border.EmptyBorder;
 import net.runelite.client.ui.ColorScheme;
 import net.runelite.client.ui.FontManager;
@@ -179,14 +180,39 @@ class StylesTab extends JPanel
 		private static final Color GROUND = new Color(64, 58, 44);
 		/** Ground showing above and below the label box. */
 		private static final int MARGIN = 4;
+		/** About 30 frames a second while the style has an animated effect. */
+		private static final int FRAME_MS = 33;
 		private final LabelStylePreset style;
 		private final Supplier<LabelPadding> padding;
+		private final Timer animation = new Timer(FRAME_MS, e -> repaintIfAnimated());
 
 		StylePreview(LabelStylePreset style, Supplier<LabelPadding> padding)
 		{
 			this.style = style;
 			this.padding = padding;
 			setAlignmentX(Component.LEFT_ALIGNMENT);
+		}
+
+		private void repaintIfAnimated()
+		{
+			if (LabelEffect.orNone(style.getEffect()) != LabelEffect.NONE && isShowing())
+			{
+				repaint();
+			}
+		}
+
+		@Override
+		public void addNotify()
+		{
+			super.addNotify();
+			animation.start();
+		}
+
+		@Override
+		public void removeNotify()
+		{
+			animation.stop();
+			super.removeNotify();
 		}
 
 		/** Grows with the label padding settings so the whole box always fits. */
@@ -220,7 +246,7 @@ class StylesTab extends JPanel
 			String text = style.getName().isEmpty() ? "Preview" : style.getName();
 			int textWidth = g2.getFontMetrics().stringWidth(text);
 			LabelPadding pad = padding.get();
-			int x = Math.max(pad.getHorizontal() + 1, (getWidth() - textWidth) / 2);
+			int x = Math.max(pad.getHorizontal() + MARGIN, (getWidth() - textWidth) / 2);
 			int y = (getHeight() + g2.getFontMetrics().getAscent()) / 2 - 1;
 			LabelRenderer.drawLabel(g2, x, y, text, LabelStyle.of(style), pad);
 			g2.dispose();

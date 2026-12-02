@@ -28,6 +28,15 @@ public final class LabelRenderer
 	 */
 	public static Rectangle drawLabel(Graphics2D graphics, int x, int y, String text, LabelStyle style, LabelPadding padding)
 	{
+		return drawLabel(graphics, x, y, text, style, padding, System.currentTimeMillis());
+	}
+
+	/**
+	 * As above, with animated effects drawn as they look at time {@code now} (milliseconds).
+	 */
+	public static Rectangle drawLabel(Graphics2D graphics, int x, int y, String text, LabelStyle style,
+		LabelPadding padding, long now)
+	{
 		FontMetrics fm = graphics.getFontMetrics();
 		int textWidth = fm.stringWidth(text);
 		Rectangle box = LabelLayout.boxBounds(x, y, textWidth, fm.getAscent(), fm.getHeight(), padding);
@@ -35,20 +44,17 @@ public final class LabelRenderer
 		if (style.getBackground() != null)
 		{
 			graphics.setColor(style.getBackground());
-			graphics.fillRect(box.x, box.y, box.width, box.height);
+			EffectRenderer.withAlpha(graphics, EffectRenderer.backgroundStrength(style, now),
+				() -> graphics.fillRect(box.x, box.y, box.width, box.height));
 		}
-		// With a gradient the border shares the text's paint, so both blend the same way.
-		// Past the text's ends the paint holds its end colors, so the border's sides match them.
+		// With a gradient the border (and its effect) shares the text's paint, so both blend the
+		// same way. Past the text's ends the paint holds its end colors, so the sides match them.
 		Paint textPaint = style.hasGradient()
 			? new GradientPaint(x, 0, style.getTextColor(), x + Math.max(1, textWidth), 0, style.getGradientEnd())
 			: style.getTextColor();
 		Paint previous = graphics.getPaint();
 
-		if (style.getBorder() != null)
-		{
-			graphics.setPaint(style.hasGradient() ? textPaint : style.getBorder());
-			graphics.drawRect(box.x, box.y, box.width - 1, box.height - 1);
-		}
+		EffectRenderer.drawBorder(graphics, box, style, style.hasGradient() ? textPaint : style.getEffectColor(), now);
 
 		graphics.setColor(new Color(0, 0, 0, style.getTextColor().getAlpha()));
 		graphics.drawString(text, x + 1, y + 1);

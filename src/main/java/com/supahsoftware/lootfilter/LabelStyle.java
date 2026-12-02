@@ -19,10 +19,40 @@ public class LabelStyle
 	Color gradientEnd;
 	Color border;
 	Color background;
+	/** Never null. */
+	LabelEffect effect;
+
+	public LabelStyle(Color textColor, Color gradientEnd, Color border, Color background, LabelEffect effect)
+	{
+		this.textColor = textColor;
+		this.gradientEnd = gradientEnd;
+		this.border = border;
+		this.background = background;
+		this.effect = LabelEffect.orNone(effect);
+	}
+
+	/** A style without an effect. */
+	public LabelStyle(Color textColor, Color gradientEnd, Color border, Color background)
+	{
+		this(textColor, gradientEnd, border, background, LabelEffect.NONE);
+	}
 
 	public boolean hasGradient()
 	{
 		return gradientEnd != null;
+	}
+
+	public boolean isAnimated()
+	{
+		return effect != LabelEffect.NONE;
+	}
+
+	/**
+	 * The color effects use when there's no gradient: the border's, or the text's without one.
+	 */
+	public Color getEffectColor()
+	{
+		return border != null ? border : textColor;
 	}
 
 	public static LabelStyle of(StyleSource source)
@@ -31,7 +61,8 @@ public class LabelStyle
 			source.getColor(),
 			source.isGradient() ? source.getGradientEndColor() : null,
 			source.isBorder() ? source.getBorderColor() : null,
-			source.isBackground() ? source.getBackgroundColor() : null);
+			source.isBackground() ? source.getBackgroundColor() : null,
+			source.getEffect());
 	}
 
 	/**

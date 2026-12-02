@@ -57,6 +57,9 @@ recolors right-click menu entries.
   follows the same gradient.
 - **Border:** draw a border around the label.
 - **Background:** fill a box behind the label, with an opacity slider.
+- **Effect:** animate the label box. *Marching ants* crawl around a dashed border, a *Tracer* comet
+  runs around the edge, *Glow* adds a soft halo and *Pulse* makes the border and background breathe.
+  Effects use the border color (or the gradient), or the text color when the border is off.
 
 Color pickers remember your recently used colors, even after a client restart.
 - **Delete rule.**

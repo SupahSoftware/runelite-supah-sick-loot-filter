@@ -35,4 +35,8 @@ public interface StyleSource
 	Color getBackgroundColor();
 
 	void setBackgroundArgb(int argb);
+
+	LabelEffect getEffect();
+
+	void setEffect(LabelEffect effect);
 }

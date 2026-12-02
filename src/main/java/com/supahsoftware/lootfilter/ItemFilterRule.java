@@ -42,6 +42,8 @@ public class ItemFilterRule implements StyleSource
 	private int borderRgb = 0xFFFFFF;
 	private boolean background = false;
 	private int backgroundArgb = 0x96000000;
+	// Animated effect on the label box, see LabelEffect.
+	private LabelEffect effect = LabelEffect.NONE;
 
 	public boolean isDefaultRule()
 	{

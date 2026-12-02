@@ -17,6 +17,7 @@ import javax.swing.BoxLayout;
 import javax.swing.Icon;
 import javax.swing.JButton;
 import javax.swing.JCheckBox;
+import javax.swing.JComboBox;
 import javax.swing.JComponent;
 import javax.swing.JLabel;
 import javax.swing.JPanel;
@@ -292,6 +293,20 @@ final class PanelUi
 			c -> source.setBackgroundArgb(Opacity.keepAlpha(source.getBackgroundColor().getRGB(), c.getRGB())), pickers,
 			"Fill a box behind the label", onChange, opacityRow));
 		panel.add(opacityRow);
+
+		JPanel effectRow = optionRow("Effect");
+		JComboBox<LabelEffect> effect = new JComboBox<>(LabelEffect.values());
+		effect.setSelectedItem(LabelEffect.orNone(source.getEffect()));
+		effect.setToolTipText("Animate the label's box. Uses the border color (or the gradient), "
+			+ "or the text color without a border.");
+		fixSize(effect, 110, 22);
+		effect.addActionListener(e ->
+		{
+			source.setEffect((LabelEffect) effect.getSelectedItem());
+			onChange.run();
+		});
+		effectRow.add(effect);
+		panel.add(effectRow);
 		return panel;
 	}
 

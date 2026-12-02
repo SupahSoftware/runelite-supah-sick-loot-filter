@@ -66,6 +66,28 @@ public class LabelStyleTest
 	}
 
 	@Test
+	public void effectsCarryOverAndOldStylesHaveNone()
+	{
+		LabelStylePreset preset = new LabelStylePreset();
+		preset.setEffect(LabelEffect.TRACER);
+		assertEquals(LabelEffect.TRACER, LabelStyle.of(preset).getEffect());
+		assertTrue(LabelStyle.of(preset).isAnimated());
+
+		LabelStylePreset old = new Gson().fromJson("{\"name\":\"Old\"}", LabelStylePreset.class);
+		assertEquals(LabelEffect.NONE, LabelStyle.of(old).getEffect());
+		LabelStylePreset future = new Gson().fromJson("{\"effect\":\"SPARKLES\"}", LabelStylePreset.class);
+		assertEquals(LabelEffect.NONE, LabelStyle.of(future).getEffect());
+		assertFalse(LabelStyle.DEFAULT.isAnimated());
+	}
+
+	@Test
+	public void effectColorFollowsTheBorderElseTheText()
+	{
+		assertEquals(Color.GREEN, new LabelStyle(Color.RED, null, Color.GREEN, null).getEffectColor());
+		assertEquals(Color.RED, new LabelStyle(Color.RED, null, null, null).getEffectColor());
+	}
+
+	@Test
 	public void newPresetsGetUniqueIds()
 	{
 		assertFalse(new LabelStylePreset().getId().equals(new LabelStylePreset().getId()));
