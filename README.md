@@ -1,6 +1,8 @@
 # Supah Sick Loot Filter
 
-<img width="800" alt="Screenshot 2026-11-30 154842" src="https://github.com/user-attachments/assets/e49f37bb-edda-4649-9389-81694bde454b" />
+![Supah Sick Loot Filter in action](docs/images/demo.gif)
+
+<img width="49%" alt="A rule with the default look" src="docs/images/plain-label.png" /> <img width="49%" alt="The same rule with a gradient, border and background" src="docs/images/styled-label.png" />
 
 A RuneLite plugin that filters and restyles ground item labels with your own rules.
 
