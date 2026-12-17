@@ -10,6 +10,7 @@ update PR to the Plugin Hub is open.
 - [ ] Fixes for the review: push here, then bump `commit=` on the same PR (fork checkout: `~/Repositories/plugin-hub`)
 - [ ] Future releases: bump `version` in `build.gradle` and `runelite-plugin.properties`, then a new plugin-hub PR that only bumps `commit=`
 - [ ] Maybe: tune effect speeds and sizes after more play (all in `EffectMath.java`)
-- [ ] Maybe: show the gradient in right-click menu entries too (menus only get the flat text color today)
+- [ ] Check the new "Right click menu entry" looks in game (row alignment, hover, glow), then release them in the next version
+- [ ] Maybe: draw the fancy menu looks in scrolling menus too (they fall back to the flat text color)
 
 See [README.md](README.md) for how rules, styles and options work.

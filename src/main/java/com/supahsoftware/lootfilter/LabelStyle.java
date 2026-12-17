@@ -47,6 +47,12 @@ public class LabelStyle
 		return effect != LabelEffect.NONE;
 	}
 
+	/** Whether this is nothing more than a flat text color. */
+	public boolean isPlainText()
+	{
+		return !hasGradient() && border == null && background == null && !isAnimated();
+	}
+
 	/**
 	 * The color effects use when there's no gradient: the border's, or the text's without one.
 	 */

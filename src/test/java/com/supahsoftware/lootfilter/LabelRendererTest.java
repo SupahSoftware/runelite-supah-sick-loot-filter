@@ -35,6 +35,42 @@ public class LabelRendererTest
 		assertEquals(0x0000FF, pixel(image, box.x + box.width - 1, midY));
 	}
 
+	@Test
+	public void menuRowFillsTheRowAndHighlightsTheOptionOnHover()
+	{
+		Rectangle row = new Rectangle(10, 10, 180, 15);
+		LabelStyle style = new LabelStyle(Color.RED, null, Color.GREEN, Color.BLUE);
+		for (boolean hovered : new boolean[]{false, true})
+		{
+			BufferedImage image = new BufferedImage(200, 60, BufferedImage.TYPE_INT_ARGB);
+			Graphics2D g = image.createGraphics();
+			LabelRenderer.drawMenuRow(g, row, 11, 22, "Take", "Dragon bones", style, hovered, 0);
+			g.dispose();
+
+			assertEquals(0x00FF00, pixel(image, row.x, row.y));
+			assertEquals(0x0000FF, pixel(image, row.x + row.width - 3, row.y + 3));
+			assertEquals(0, image.getRGB(row.x + row.width, row.y));
+			assertEquals(hovered, contains(image, 0xFFFF00));
+			assertEquals(!hovered, contains(image, 0xFFFFFF));
+			assertTrue(contains(image, 0xFF0000));
+		}
+	}
+
+	private static boolean contains(BufferedImage image, int rgb)
+	{
+		for (int x = 0; x < image.getWidth(); x++)
+		{
+			for (int y = 0; y < image.getHeight(); y++)
+			{
+				if (pixel(image, x, y) == rgb)
+				{
+					return true;
+				}
+			}
+		}
+		return false;
+	}
+
 	private static Rectangle drawAt(BufferedImage image, LabelStyle style, long now)
 	{
 		Graphics2D g = image.createGraphics();

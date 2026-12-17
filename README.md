@@ -27,6 +27,9 @@ Open a rule's **▾** for more:
 - **Style:** a shared style, or `Custom` for the rule's own look.
 - **Gradient, Border, Background:** with a background opacity slider.
 - **Effect:** marching ants, tracer, glow or pulse.
+- **Right click menu entry:** how the item looks in the right-click menu. `SHOW` rules can recolor the
+  label, recolor it with its background, or use the full effect. `HIDE` rules gray it out. `Default`
+  leaves it alone.
 
 ## Styles
 

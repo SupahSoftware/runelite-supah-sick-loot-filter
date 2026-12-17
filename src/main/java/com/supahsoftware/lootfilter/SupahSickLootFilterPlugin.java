@@ -4,12 +4,9 @@ import com.google.inject.Provides;
 import java.awt.Color;
 import java.awt.Graphics2D;
 import java.awt.image.BufferedImage;
-import java.util.EnumSet;
-import java.util.Set;
 import javax.inject.Inject;
 import javax.swing.SwingUtilities;
 import net.runelite.api.GameState;
-import net.runelite.api.MenuAction;
 import net.runelite.api.MenuEntry;
 import net.runelite.api.events.FocusChanged;
 import net.runelite.api.events.GameStateChanged;
@@ -38,13 +35,6 @@ import net.runelite.client.util.Text;
 )
 public class SupahSickLootFilterPlugin extends Plugin
 {
-	private static final Set<MenuAction> GROUND_ITEM_ACTIONS = EnumSet.of(
-		MenuAction.GROUND_ITEM_FIRST_OPTION,
-		MenuAction.GROUND_ITEM_SECOND_OPTION,
-		MenuAction.GROUND_ITEM_THIRD_OPTION,
-		MenuAction.GROUND_ITEM_FOURTH_OPTION,
-		MenuAction.GROUND_ITEM_FIFTH_OPTION);
-
 	@Inject
 	private SupahSickLootFilterConfig config;
 
@@ -64,7 +54,10 @@ public class SupahSickLootFilterPlugin extends Plugin
 	private MouseManager mouseManager;
 
 	@Inject
-	private GroundItemLookup groundItemLookup;
+	private GroundItemMenu groundItemMenu;
+
+	@Inject
+	private MenuEntryOverlay menuEntryOverlay;
 
 	@Inject
 	private GroundItemsCheck groundItemsCheck;
@@ -100,6 +93,7 @@ public class SupahSickLootFilterPlugin extends Plugin
 		clientToolbar.addNavigation(navButton);
 
 		overlayManager.add(overlay);
+		overlayManager.add(menuEntryOverlay);
 		editModeInput = new EditModeInput(keyManager, mouseManager, overlay, this::openEditor);
 		editModeInput.register();
 
@@ -111,6 +105,7 @@ public class SupahSickLootFilterPlugin extends Plugin
 	{
 		clientToolbar.removeNavigation(navButton);
 		overlayManager.remove(overlay);
+		overlayManager.remove(menuEntryOverlay);
 		editModeInput.unregister();
 		clientThread.invokeLater(lootBeams::clear);
 	}
@@ -168,27 +163,22 @@ public class SupahSickLootFilterPlugin extends Plugin
 	}
 
 	/**
-	 * Recolors the menu entry of items a SHOW rule styles. HIDE only hides the ground label,
-	 * so hidden items stay in the menu and can still be taken. The Default rule leaves menus alone,
-	 * otherwise every ground item entry would turn white.
+	 * Colors the item's name in its menu entry, as its rule asks. Anything fancier than a text
+	 * color is drawn by {@link MenuEntryOverlay} once the menu is open.
 	 */
 	@Subscribe
 	public void onMenuEntryAdded(MenuEntryAdded event)
 	{
-		MenuEntry menuEntry = event.getMenuEntry();
-		if (!config.enabled() || !GROUND_ITEM_ACTIONS.contains(menuEntry.getType()))
+		if (!config.enabled())
 		{
 			return;
 		}
 
-		int itemId = menuEntry.getIdentifier();
-		int quantity = groundItemLookup.totalQuantityAt(itemId, event.getActionParam0(), event.getActionParam1());
-		GroundItem item = groundItemLookup.lookup(itemId, quantity);
-		ItemFilterRule matched = item != null ? filterRuleService.findMatchingRule(item) : null;
-		if (matched != null && !matched.isDefaultRule() && matched.getAction() == ItemFilterRule.Action.SHOW)
+		MenuEntry menuEntry = event.getMenuEntry();
+		LabelStyle style = groundItemMenu.styleFor(menuEntry);
+		if (style != null)
 		{
-			Color color = filterRuleService.styleFor(matched).getTextColor();
-			menuEntry.setTarget(ColorUtil.wrapWithColorTag(Text.removeTags(menuEntry.getTarget()), color));
+			menuEntry.setTarget(ColorUtil.wrapWithColorTag(Text.removeTags(menuEntry.getTarget()), style.getTextColor()));
 		}
 	}
 

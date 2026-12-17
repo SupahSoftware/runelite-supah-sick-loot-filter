@@ -2,6 +2,7 @@ package com.supahsoftware.lootfilter;
 
 import com.google.gson.annotations.SerializedName;
 import java.awt.Color;
+import java.util.List;
 import lombok.Data;
 import lombok.NoArgsConstructor;
 
@@ -44,6 +45,39 @@ public class ItemFilterRule implements StyleSource
 	private int backgroundArgb = 0x96000000;
 	// Animated effect on the label box, see LabelEffect.
 	private LabelEffect effect = LabelEffect.NONE;
+
+	// Right-click menu look, remembered separately for SHOW and HIDE. Null means never picked
+	// (rules saved by older versions too), see menuLook().
+	private MenuEntryLook showMenuLook = null;
+	private MenuEntryLook hideMenuLook = null;
+
+	/**
+	 * The menu look for the current action. Until one is picked that's the first option, except
+	 * on the Default rule, which leaves menus alone so it doesn't recolor every ground item.
+	 */
+	public MenuEntryLook menuLook()
+	{
+		MenuEntryLook picked = action == Action.HIDE ? hideMenuLook : showMenuLook;
+		List<MenuEntryLook> options = MenuEntryLook.optionsFor(action);
+		if (options.contains(picked))
+		{
+			return picked;
+		}
+		return isDefaultRule() ? MenuEntryLook.DEFAULT : options.get(0);
+	}
+
+	/** Picks the menu look for the current action. */
+	public void pickMenuLook(MenuEntryLook look)
+	{
+		if (action == Action.HIDE)
+		{
+			hideMenuLook = look;
+		}
+		else
+		{
+			showMenuLook = look;
+		}
+	}
 
 	public boolean isDefaultRule()
 	{

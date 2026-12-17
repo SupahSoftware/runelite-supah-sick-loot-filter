@@ -8,6 +8,7 @@ import java.util.function.Consumer;
 import javax.swing.BorderFactory;
 import javax.swing.Box;
 import javax.swing.BoxLayout;
+import javax.swing.DefaultComboBoxModel;
 import javax.swing.JButton;
 import javax.swing.JCheckBox;
 import javax.swing.JComboBox;
@@ -51,6 +52,7 @@ class RuleRow extends PanelUi.FillWidthPanel
 	private final JPanel optionsPanel;
 	private JPanel styleRow;
 	private JPanel lootBeamRow;
+	private final JComboBox<MenuEntryLook> menuLookPicker = new JComboBox<>();
 	private final JPanel customStyleEditor;
 
 	RuleRow(ItemFilterRule rule, FilterRuleService service, ColorPickerManager pickers, boolean expanded, Listener listener)
@@ -87,7 +89,19 @@ class RuleRow extends PanelUi.FillWidthPanel
 		customStyleEditor.setVisible(show && custom);
 		styleRow.setVisible(show);
 		lootBeamRow.setVisible(show);
+		refreshMenuLookPicker();
 		revalidate();
+	}
+
+	/**
+	 * SHOW and HIDE rules have different menu looks to pick from.
+	 */
+	private void refreshMenuLookPicker()
+	{
+		DefaultComboBoxModel<MenuEntryLook> options = new DefaultComboBoxModel<>(
+			MenuEntryLook.optionsFor(rule.getAction()).toArray(new MenuEntryLook[0]));
+		options.setSelectedItem(rule.menuLook());
+		menuLookPicker.setModel(options);
 	}
 
 	private JPanel buildMainRow(boolean expanded)
@@ -215,12 +229,27 @@ class RuleRow extends PanelUi.FillWidthPanel
 		panel.add(lootBeamRow);
 
 		panel.add(customStyleEditor);
+		addMenuLookControls(panel);
 
 		if (!rule.isDefaultRule())
 		{
 			panel.add(buildDeleteRow());
 		}
 		return panel;
+	}
+
+	/**
+	 * The label gets its own line: next to the dropdown it wouldn't fit the sidebar.
+	 */
+	private void addMenuLookControls(JPanel panel)
+	{
+		panel.add(PanelUi.optionRow("Right click menu entry"));
+		menuLookPicker.setToolTipText("How matching items look in the right-click menu. Default leaves them as the game draws them.");
+		menuLookPicker.setAlignmentX(Component.LEFT_ALIGNMENT);
+		menuLookPicker.setPreferredSize(new Dimension(110, 22));
+		menuLookPicker.setMaximumSize(new Dimension(Integer.MAX_VALUE, 22));
+		menuLookPicker.addActionListener(e -> save(r -> r.pickMenuLook((MenuEntryLook) menuLookPicker.getSelectedItem())));
+		panel.add(menuLookPicker);
 	}
 
 	private JPanel buildQuantityRow()

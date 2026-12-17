@@ -16,6 +16,8 @@ public final class LabelRenderer
 	private static final Color EDIT_BACKGROUND = new Color(20, 20, 20, 200);
 	private static final Color EDIT_BORDER = new Color(255, 200, 0);
 	private static final Color EDIT_TEXT_COLOR = new Color(255, 200, 0);
+	private static final Color MENU_BACKGROUND = new Color(0x5D5447);
+	private static final Color MENU_HOVER_COLOR = Color.YELLOW;
 	private static final Color TIMER_COLOR = new Color(220, 220, 220);
 
 	private LabelRenderer()
@@ -40,6 +42,33 @@ public final class LabelRenderer
 		FontMetrics fm = graphics.getFontMetrics();
 		int textWidth = fm.stringWidth(text);
 		Rectangle box = LabelLayout.boxBounds(x, y, textWidth, fm.getAscent(), fm.getHeight(), padding);
+		drawInBox(graphics, box, x, y, text, style, now);
+		return box;
+	}
+
+	/**
+	 * Draws over one row of the right-click menu: the option ("Take") in the game's own colors, then
+	 * the item's name in its style, whose box fills the row.
+	 */
+	static void drawMenuRow(Graphics2D graphics, Rectangle row, int x, int y, String option, String target,
+		LabelStyle style, boolean hovered, long now)
+	{
+		// Cover the game's text first, or it would show through a see-through background
+		graphics.setColor(MENU_BACKGROUND);
+		graphics.fillRect(row.x, row.y, row.width, row.height);
+
+		String prefix = option + " ";
+		drawInBox(graphics, row, x + graphics.getFontMetrics().stringWidth(prefix), y, target, style, now);
+
+		graphics.setColor(Color.BLACK);
+		graphics.drawString(prefix, x + 1, y + 1);
+		graphics.setColor(hovered ? MENU_HOVER_COLOR : Color.WHITE);
+		graphics.drawString(prefix, x, y);
+	}
+
+	private static void drawInBox(Graphics2D graphics, Rectangle box, int x, int y, String text, LabelStyle style, long now)
+	{
+		int textWidth = graphics.getFontMetrics().stringWidth(text);
 
 		if (style.getBackground() != null)
 		{
@@ -62,8 +91,6 @@ public final class LabelRenderer
 		graphics.setPaint(textPaint);
 		graphics.drawString(text, x, y);
 		graphics.setPaint(previous);
-
-		return box;
 	}
 
 	/**

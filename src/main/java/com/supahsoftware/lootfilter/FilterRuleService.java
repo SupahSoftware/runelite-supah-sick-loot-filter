@@ -139,6 +139,14 @@ public class FilterRuleService
 	}
 
 	/**
+	 * The look of a matched item's right-click menu entry, or null to leave it alone.
+	 */
+	public LabelStyle menuStyleFor(ItemFilterRule rule)
+	{
+		return MenuEntryLook.styleFor(rule, styles);
+	}
+
+	/**
 	 * The preset a rule points at, or null if it uses its own custom look.
 	 */
 	public LabelStylePreset findStyle(String id)
