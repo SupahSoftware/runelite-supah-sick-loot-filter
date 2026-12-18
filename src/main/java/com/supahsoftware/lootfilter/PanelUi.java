@@ -260,21 +260,20 @@ final class PanelUi
 	}
 
 	/**
-	 * The right-click menu look dropdown under its label, which gets its own line: next to the
-	 * dropdown it wouldn't fit the sidebar.
+	 * An option row with a full width control on its own line below, for when they don't fit the
+	 * sidebar side by side.
 	 */
-	static JPanel menuLookRow(JComboBox<?> picker, String tooltip)
+	static JPanel stacked(JPanel optionRow, JComponent control)
 	{
 		JPanel panel = new JPanel();
 		panel.setLayout(new BoxLayout(panel, BoxLayout.Y_AXIS));
 		panel.setOpaque(false);
 		panel.setAlignmentX(Component.LEFT_ALIGNMENT);
-		panel.add(optionRow("Right click menu entry"));
-		picker.setToolTipText(tooltip);
-		picker.setAlignmentX(Component.LEFT_ALIGNMENT);
-		picker.setPreferredSize(new Dimension(110, 22));
-		picker.setMaximumSize(new Dimension(Integer.MAX_VALUE, 22));
-		panel.add(picker);
+		panel.add(optionRow);
+		control.setAlignmentX(Component.LEFT_ALIGNMENT);
+		control.setPreferredSize(new Dimension(110, 22));
+		control.setMaximumSize(new Dimension(Integer.MAX_VALUE, 22));
+		panel.add(control);
 		return panel;
 	}
 

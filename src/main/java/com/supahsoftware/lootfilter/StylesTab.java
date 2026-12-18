@@ -185,9 +185,6 @@ class StylesTab extends JPanel
 		return card;
 	}
 
-	/**
-	 * The file button gets its own line so longer names fit.
-	 */
 	private JPanel buildDropSoundRow(LabelStylePreset style)
 	{
 		JButton play = PanelUi.flatButton("▶", Color.LIGHT_GRAY, "Play this sound");
@@ -195,9 +192,6 @@ class StylesTab extends JPanel
 		JButton clear = PanelUi.flatButton("X", new Color(200, 80, 80), "Remove this sound");
 		PanelUi.fixSize(clear, 14, 18);
 		JButton file = PanelUi.toggleButton("", 11f);
-		file.setAlignmentX(Component.LEFT_ALIGNMENT);
-		file.setPreferredSize(new Dimension(110, 22));
-		file.setMaximumSize(new Dimension(Integer.MAX_VALUE, 22));
 
 		Runnable refresh = () ->
 		{
@@ -243,13 +237,7 @@ class StylesTab extends JPanel
 		JPanel header = PanelUi.optionRow("Drop sound");
 		header.add(play);
 		header.add(clear);
-		JPanel panel = new JPanel();
-		panel.setLayout(new BoxLayout(panel, BoxLayout.Y_AXIS));
-		panel.setOpaque(false);
-		panel.setAlignmentX(Component.LEFT_ALIGNMENT);
-		panel.add(header);
-		panel.add(file);
-		return panel;
+		return PanelUi.stacked(header, file);
 	}
 
 	private JPanel buildLootBeamRow(LabelStylePreset style)
@@ -273,6 +261,8 @@ class StylesTab extends JPanel
 		picker.addItem(SET_PER_RULE);
 		MenuEntryLook.optionsFor(ItemFilterRule.Action.SHOW).forEach(picker::addItem);
 		picker.setSelectedItem(style.setsMenuLook() ? style.getMenuLook() : SET_PER_RULE);
+		picker.setToolTipText("How items look in the right-click menu for every rule using this style. "
+			+ "Default leaves them as the game draws them.");
 		picker.addActionListener(e ->
 		{
 			Object selected = picker.getSelectedItem();
@@ -280,8 +270,7 @@ class StylesTab extends JPanel
 			service.save();
 			onStylesChanged.run();
 		});
-		return PanelUi.menuLookRow(picker, "How items look in the right-click menu for every rule using this style. "
-			+ "Default leaves them as the game draws them.");
+		return PanelUi.stacked(PanelUi.optionRow("Right click menu entry"), picker);
 	}
 
 	/**

@@ -233,8 +233,8 @@ class RuleRow extends PanelUi.FillWidthPanel
 		panel.add(lootBeamRow);
 
 		panel.add(customStyleEditor);
-		menuLookRow = PanelUi.menuLookRow(menuLookPicker,
-			"How matching items look in the right-click menu. Default leaves them as the game draws them.");
+		menuLookRow = PanelUi.stacked(PanelUi.optionRow("Right click menu entry"), menuLookPicker);
+		menuLookPicker.setToolTipText("How matching items look in the right-click menu. Default leaves them as the game draws them.");
 		menuLookPicker.addActionListener(e -> save(r -> r.pickMenuLook((MenuEntryLook) menuLookPicker.getSelectedItem())));
 		panel.add(menuLookRow);
 
