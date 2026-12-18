@@ -15,7 +15,8 @@ and the first match decides an item's look. Drag **≡** to reorder.
 
 - **Item name** rules match by name. Plain text matches anywhere, ignoring case (`rune` matches *Adamant
   rune*). With `*` or `?` the pattern must match the whole name (`rune *` matches *Rune platebody*).
-- **GE value** rules match the whole stack's value, e.g. `>= 1000000`.
+- **GE value** rules match the whole stack's value, e.g. `>= 1000000`. They always sit below the item
+  name rules, so they only catch items no name rule matched.
 - `SHOW` / `HIDE` draws or hides the label. Hidden items stay in the right-click menu.
 - The **Default** rule at the bottom catches everything else. Set it to `HIDE` to hide anything without
   a rule.

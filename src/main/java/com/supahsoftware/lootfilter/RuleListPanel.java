@@ -93,7 +93,7 @@ class RuleListPanel extends JPanel
 			{
 				if (dragging != null)
 				{
-					dropLineY = dropTarget(yInList(handle, e)).lineY;
+					dropLineY = dropTarget(dragging, yInList(handle, e)).lineY;
 					repaint();
 				}
 			}
@@ -107,7 +107,7 @@ class RuleListPanel extends JPanel
 					dragging = null;
 					dropLineY = -1;
 					repaint();
-					onDrop.accept(moving, dropTarget(yInList(handle, e)).before);
+					onDrop.accept(moving, dropTarget(moving, yInList(handle, e)).before);
 				}
 			}
 		};
@@ -121,23 +121,29 @@ class RuleListPanel extends JPanel
 	}
 
 	/**
-	 * Where a drop at y would land. Dropping below the last shown row goes right after it in
-	 * the full list, which matters when a search is hiding some rules.
+	 * Where dropping a rule at y would land. Rules stay among their own type, since GE value rules
+	 * always go below item name rules. Dropping below the last of those shown goes right after it
+	 * in the full list, which matters when a search is hiding some rules.
 	 */
-	private DropTarget dropTarget(int y)
+	private DropTarget dropTarget(ItemFilterRule moving, int y)
 	{
+		RuleRow last = null;
 		for (RuleRow row : rows)
 		{
+			if (row.getRule().getType() != moving.getType())
+			{
+				continue;
+			}
+			last = row;
 			if (y < row.getY() + row.getHeight() / 2)
 			{
 				return new DropTarget(row.getRule(), row.getY() - 2);
 			}
 		}
-		if (rows.isEmpty())
+		if (last == null)
 		{
 			return new DropTarget(null, 0);
 		}
-		RuleRow last = rows.get(rows.size() - 1);
 		return new DropTarget(RuleOrder.elementAfter(allRules, last.getRule()), last.getY() + last.getHeight() + 1);
 	}
 

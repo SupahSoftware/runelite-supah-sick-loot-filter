@@ -12,14 +12,27 @@ public final class RuleEditing
 	}
 
 	/**
-	 * New rules go at the top, so they take priority over everything already there.
+	 * New rules go at the top of their section, so they take priority over the others in it. For
+	 * GE value rules that's below every item name rule, see {@link DefaultEntries}.
 	 */
 	public static ItemFilterRule addNewRule(List<ItemFilterRule> rules, ItemFilterRule.RuleType type)
 	{
 		ItemFilterRule rule = new ItemFilterRule();
 		rule.setType(type);
-		rules.add(0, rule);
+		rules.add(type == ItemFilterRule.RuleType.GE_VALUE ? geValueSectionStart(rules) : 0, rule);
 		return rule;
+	}
+
+	private static int geValueSectionStart(List<ItemFilterRule> rules)
+	{
+		for (int i = 0; i < rules.size(); i++)
+		{
+			if (rules.get(i).isGeValueRule() || rules.get(i).isDefaultRule())
+			{
+				return i;
+			}
+		}
+		return rules.size();
 	}
 
 	/**

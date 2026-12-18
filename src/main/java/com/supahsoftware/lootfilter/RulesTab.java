@@ -69,6 +69,7 @@ class RulesTab extends JPanel implements RuleRow.Listener
 		header.add(searchField);
 		header.add(PanelUi.vgap(3));
 		header.add(PanelUi.hint("First matching rule wins. Drag ≡ to reorder."));
+		header.add(PanelUi.hint("GE value rules go after item rules."));
 		header.add(PanelUi.vgap(2));
 
 		add(header, BorderLayout.NORTH);
@@ -168,7 +169,7 @@ class RulesTab extends JPanel implements RuleRow.Listener
 	{
 		if (RuleOrder.moveBefore(rules, moving, before))
 		{
-			// Dropping at the very end lands after Default, so put Default back last
+			// Keep GE value rules below item name rules, and Default last
 			service.ensureDefaults();
 			service.save();
 		}

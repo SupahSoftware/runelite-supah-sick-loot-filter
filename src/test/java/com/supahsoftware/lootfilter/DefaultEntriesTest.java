@@ -73,6 +73,39 @@ public class DefaultEntriesTest
 		assertEquals(ItemFilterRule.Action.HIDE, defaultRule.getAction());
 	}
 
+	private static ItemFilterRule geValueRule(long value)
+	{
+		ItemFilterRule rule = new ItemFilterRule();
+		rule.setType(ItemFilterRule.RuleType.GE_VALUE);
+		rule.setGeValue(value);
+		return rule;
+	}
+
+	@Test
+	public void geValueRulesMoveBelowItemRulesKeepingTheirOrder()
+	{
+		ItemFilterRule million = geValueRule(1_000_000);
+		ItemFilterRule thousand = geValueRule(1_000);
+		ItemFilterRule whip = new ItemFilterRule();
+		whip.setItemName("whip");
+		ItemFilterRule bones = new ItemFilterRule();
+		bones.setItemName("bones");
+		ItemFilterRule defaultRule = DefaultEntries.createDefaultRule();
+		List<ItemFilterRule> rules = new ArrayList<>(Arrays.asList(million, whip, defaultRule, thousand, bones));
+
+		DefaultEntries.ensure(rules, new ArrayList<>());
+
+		assertEquals(5, rules.size());
+		assertSame(whip, rules.get(0));
+		assertSame(bones, rules.get(1));
+		assertSame(million, rules.get(2));
+		assertSame(thousand, rules.get(3));
+		assertSame(defaultRule, rules.get(4));
+
+		assertSame(whip, RuleMatcher.findMatchingRule(rules, new GroundItem("Abyssal whip", 1, 2_000_000)));
+		assertSame(million, RuleMatcher.findMatchingRule(rules, new GroundItem("Dragon claws", 1, 2_000_000)));
+	}
+
 	@Test
 	public void duplicateDefaultRulesCollapseToTheFirst()
 	{

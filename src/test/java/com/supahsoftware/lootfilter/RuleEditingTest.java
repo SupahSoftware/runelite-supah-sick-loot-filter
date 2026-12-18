@@ -17,10 +17,35 @@ public class RuleEditingTest
 		ItemFilterRule existing = new ItemFilterRule();
 		List<ItemFilterRule> rules = new ArrayList<>(Arrays.asList(existing));
 
-		ItemFilterRule added = RuleEditing.addNewRule(rules, ItemFilterRule.RuleType.GE_VALUE);
+		ItemFilterRule added = RuleEditing.addNewRule(rules, ItemFilterRule.RuleType.ITEM_NAME);
 		assertSame(added, rules.get(0));
 		assertSame(existing, rules.get(1));
-		assertEquals(ItemFilterRule.RuleType.GE_VALUE, added.getType());
+		assertEquals(ItemFilterRule.RuleType.ITEM_NAME, added.getType());
+	}
+
+	@Test
+	public void newGeValueRulesGoBelowItemRulesAndAboveOtherGeValueRules()
+	{
+		ItemFilterRule item = new ItemFilterRule();
+		ItemFilterRule defaultRule = DefaultEntries.createDefaultRule();
+		List<ItemFilterRule> rules = new ArrayList<>(Arrays.asList(item, defaultRule));
+
+		ItemFilterRule older = RuleEditing.addNewRule(rules, ItemFilterRule.RuleType.GE_VALUE);
+		ItemFilterRule newer = RuleEditing.addNewRule(rules, ItemFilterRule.RuleType.GE_VALUE);
+
+		assertEquals(4, rules.size());
+		assertSame(item, rules.get(0));
+		assertSame(newer, rules.get(1));
+		assertSame(older, rules.get(2));
+		assertSame(defaultRule, rules.get(3));
+		assertEquals(ItemFilterRule.RuleType.GE_VALUE, newer.getType());
+	}
+
+	@Test
+	public void newGeValueRuleWithoutOtherSectionsGoesLast()
+	{
+		List<ItemFilterRule> rules = new ArrayList<>(Arrays.asList(new ItemFilterRule()));
+		assertSame(RuleEditing.addNewRule(rules, ItemFilterRule.RuleType.GE_VALUE), rules.get(1));
 	}
 
 	@Test

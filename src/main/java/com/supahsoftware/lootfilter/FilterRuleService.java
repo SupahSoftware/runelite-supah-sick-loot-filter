@@ -50,7 +50,7 @@ public class FilterRuleService
 	}
 
 	/**
-	 * Puts the Default style and Default rule back in place (the rule always last).
+	 * Puts the Default style back in place and the rules in section order (Default always last).
 	 */
 	public void ensureDefaults()
 	{

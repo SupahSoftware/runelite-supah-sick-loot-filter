@@ -1,7 +1,8 @@
 # Next steps
 
 **Status:** v1.3.0 is live on the Plugin Hub (merged 2026-12-17). On `master`, not released yet: styles can
-set the loot beam and right click menu entry for every rule using them.
+set the loot beam and right click menu entry for every rule using them, and GE value rules always sit below
+item name rules (existing filters get reordered on load).
 
 ## Up next
 - [ ] Check the new style options in the sidebar, then release them as 1.4.0

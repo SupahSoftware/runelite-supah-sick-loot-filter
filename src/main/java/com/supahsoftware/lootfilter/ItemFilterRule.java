@@ -84,6 +84,11 @@ public class ItemFilterRule implements StyleSource
 		return type == RuleType.DEFAULT;
 	}
 
+	public boolean isGeValueRule()
+	{
+		return type == RuleType.GE_VALUE;
+	}
+
 	public Color getColor()
 	{
 		return new Color(colorR, colorG, colorB);
