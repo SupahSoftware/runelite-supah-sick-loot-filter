@@ -79,12 +79,25 @@ public interface SupahSickLootFilterConfig extends Config
 	@ConfigItem(
 		keyName = "onlyTakeable",
 		name = "Only takeable items",
-		description = "Ironmen and group ironmen: hide labels and loot beams of items you can't pick up "
+		description = "Ironmen and group ironmen: hide labels and loot beams (and mute drop sounds) of items you can't pick up "
 			+ "(other players' drops). Hold Alt to still see them dimmed. Does nothing on regular accounts.",
 		position = 5
 	)
 	default boolean onlyTakeable()
 	{
 		return false;
+	}
+
+	@Range(max = 100)
+	@Units(Units.PERCENT)
+	@ConfigItem(
+		keyName = "dropSoundVolume",
+		name = "Drop sound volume",
+		description = "Volume of the drop sounds set on your styles. 0 turns them off.",
+		position = 6
+	)
+	default int dropSoundVolume()
+	{
+		return 100;
 	}
 }

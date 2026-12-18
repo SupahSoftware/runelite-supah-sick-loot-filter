@@ -40,6 +40,16 @@ A style can also set the **loot beam** and **right click menu entry**. Rules usi
 style and no longer show that option. Leave the beam off, or the menu entry on `Set per rule`, to let
 each rule choose.
 
+### Drop sounds
+
+A style can play a sound when an item using it drops. Click **Choose WAV file...** on the style and pick
+one from anywhere on your computer. RuneLite can't play MP3s, so convert those to WAV (16-bit PCM) first.
+
+- The file is copied to `.runelite/plugin-data/supah-sick-loot-filter`, so you can move or delete the original.
+- When several items drop at once, only the sound of the highest rule plays.
+- Set the volume in the plugin's settings. 0 turns drop sounds off.
+- Exports hold the sound's file name, not the sound itself.
+
 ## Sharing
 
 **Export** copies your rules and styles to the clipboard as JSON. **Import** reads one from the

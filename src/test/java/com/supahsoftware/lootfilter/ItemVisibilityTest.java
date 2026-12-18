@@ -1,6 +1,8 @@
 package com.supahsoftware.lootfilter;
 
+import static org.junit.Assert.assertEquals;
 import static org.junit.Assert.assertFalse;
+import static org.junit.Assert.assertNull;
 import static org.junit.Assert.assertTrue;
 
 import java.util.Collections;
@@ -64,6 +66,24 @@ public class ItemVisibilityTest
 		ItemFilterRule rule = rule(ItemFilterRule.Action.SHOW, true);
 		rule.setStyleId(preset.getId());
 		assertTrue(ItemVisibility.hasLootBeam(rule, Collections.singletonList(preset), true));
+	}
+
+	@Test
+	public void onlyVisibleItemsPlayTheirStylesSound()
+	{
+		LabelStylePreset preset = new LabelStylePreset();
+		List<LabelStylePreset> presets = Collections.singletonList(preset);
+		ItemFilterRule rule = rule(ItemFilterRule.Action.SHOW, false);
+		rule.setStyleId(preset.getId());
+		assertNull(ItemVisibility.dropSound(rule, presets, true));
+
+		preset.setDropSound("drop.wav");
+		assertEquals("drop.wav", ItemVisibility.dropSound(rule, presets, true));
+		assertNull(ItemVisibility.dropSound(rule, presets, false));
+		assertNull(ItemVisibility.dropSound(rule, NO_PRESETS, true));
+		assertNull(ItemVisibility.dropSound(null, presets, true));
+		rule.setAction(ItemFilterRule.Action.HIDE);
+		assertNull(ItemVisibility.dropSound(rule, presets, true));
 	}
 
 	@Test

@@ -46,6 +46,7 @@ public class FilterTransferTest
 		rare.setGradient(true);
 		rare.setLootBeam(true);
 		rare.setMenuLook(MenuEntryLook.FULL);
+		rare.setDropSound("drop.wav");
 		ItemFilterRule whip = rule("Abyssal whip");
 		whip.setStyleId(rare.getId());
 		List<ItemFilterRule> rules = Arrays.asList(whip, rule("Coins"), DefaultEntries.createDefaultRule());

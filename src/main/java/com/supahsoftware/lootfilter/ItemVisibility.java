@@ -4,7 +4,7 @@ import java.util.List;
 
 /**
  * What a ground item gets once its rule and takeability are known. Shared by the label
- * overlay and the loot beams so they always agree.
+ * overlay, the loot beams and the drop sounds so they always agree.
  */
 public final class ItemVisibility
 {
@@ -32,5 +32,18 @@ public final class ItemVisibility
 		}
 		LabelStylePreset preset = LabelStyle.presetFor(rule, presets);
 		return rule.isLootBeam() || (preset != null && preset.isLootBeam());
+	}
+
+	/**
+	 * The sound a visible item's style plays when it drops, or null for none.
+	 */
+	public static String dropSound(ItemFilterRule rule, List<LabelStylePreset> presets, boolean takeable)
+	{
+		if (rule == null || isHidden(rule, takeable))
+		{
+			return null;
+		}
+		LabelStylePreset preset = LabelStyle.presetFor(rule, presets);
+		return preset != null ? preset.getDropSound() : null;
 	}
 }

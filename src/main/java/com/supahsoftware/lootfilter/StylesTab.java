@@ -9,6 +9,7 @@ import java.awt.Graphics2D;
 import java.awt.RenderingHints;
 import java.awt.event.FocusAdapter;
 import java.awt.event.FocusEvent;
+import java.util.List;
 import java.util.function.Supplier;
 import javax.swing.Box;
 import javax.swing.BoxLayout;
@@ -24,6 +25,7 @@ import javax.swing.border.EmptyBorder;
 import net.runelite.client.ui.ColorScheme;
 import net.runelite.client.ui.FontManager;
 import net.runelite.client.ui.components.colorpicker.ColorPickerManager;
+import net.runelite.client.util.Filepath;
 
 /**
  * Predefined label styles that rules can share.
@@ -35,15 +37,18 @@ class StylesTab extends JPanel
 
 	private final FilterRuleService service;
 	private final ColorPickerManager pickers;
+	private final SoundLibrary sounds;
 	private final Supplier<LabelPadding> padding;
 	/** Rule rows list the styles and hide what their style sets, so they rebuild when styles change. */
 	private final Runnable onStylesChanged;
 	private final JPanel listPanel = new JPanel();
 
-	StylesTab(FilterRuleService service, ColorPickerManager pickers, Supplier<LabelPadding> padding, Runnable onStylesChanged)
+	StylesTab(FilterRuleService service, ColorPickerManager pickers, SoundLibrary sounds,
+		Supplier<LabelPadding> padding, Runnable onStylesChanged)
 	{
 		this.service = service;
 		this.pickers = pickers;
+		this.sounds = sounds;
 		this.padding = padding;
 		this.onStylesChanged = onStylesChanged;
 
@@ -176,7 +181,75 @@ class StylesTab extends JPanel
 		}));
 		card.add(buildLootBeamRow(style));
 		card.add(buildMenuLookRow(style));
+		card.add(buildDropSoundRow(style));
 		return card;
+	}
+
+	/**
+	 * The file button gets its own line so longer names fit.
+	 */
+	private JPanel buildDropSoundRow(LabelStylePreset style)
+	{
+		JButton play = PanelUi.flatButton("▶", Color.LIGHT_GRAY, "Play this sound");
+		PanelUi.fixSize(play, 18, 18);
+		JButton clear = PanelUi.flatButton("X", new Color(200, 80, 80), "Remove this sound");
+		PanelUi.fixSize(clear, 14, 18);
+		JButton file = PanelUi.toggleButton("", 11f);
+		file.setAlignmentX(Component.LEFT_ALIGNMENT);
+		file.setPreferredSize(new Dimension(110, 22));
+		file.setMaximumSize(new Dimension(Integer.MAX_VALUE, 22));
+
+		Runnable refresh = () ->
+		{
+			String sound = style.getDropSound();
+			boolean missing = sound != null && !sounds.has(sound);
+			file.setText(sound == null ? "Choose WAV file..." : missing ? "Missing: " + sound : sound);
+			file.setForeground(missing ? new Color(230, 120, 120) : Color.WHITE);
+			file.setToolTipText(missing
+				? "This sound isn't on this computer. Click to pick a WAV file."
+				: "Plays when an item using this style drops. Click to pick a WAV file (it gets copied into RuneLite's folder).");
+			play.setVisible(sound != null && !missing);
+			clear.setVisible(sound != null);
+		};
+		refresh.run();
+
+		play.addActionListener(e -> sounds.play(style.getDropSound()));
+		clear.addActionListener(e ->
+		{
+			style.setDropSound(null);
+			service.save();
+			refresh.run();
+		});
+		file.addActionListener(e ->
+		{
+			List<Filepath> picked = new Filepath.Chooser()
+				.setIsOpen()
+				.setAcceptsFiles()
+				.setDialogTitle("Pick a drop sound")
+				.addExtensionFilter("WAV files", "wav")
+				.showDialog(this);
+			if (picked == null || picked.isEmpty())
+			{
+				return;
+			}
+			sounds.add(picked.get(0), name ->
+			{
+				style.setDropSound(name);
+				service.save();
+				refresh.run();
+			}, error -> JOptionPane.showMessageDialog(this, error, "Can't use that sound", JOptionPane.WARNING_MESSAGE));
+		});
+
+		JPanel header = PanelUi.optionRow("Drop sound");
+		header.add(play);
+		header.add(clear);
+		JPanel panel = new JPanel();
+		panel.setLayout(new BoxLayout(panel, BoxLayout.Y_AXIS));
+		panel.setOpaque(false);
+		panel.setAlignmentX(Component.LEFT_ALIGNMENT);
+		panel.add(header);
+		panel.add(file);
+		return panel;
 	}
 
 	private JPanel buildLootBeamRow(LabelStylePreset style)

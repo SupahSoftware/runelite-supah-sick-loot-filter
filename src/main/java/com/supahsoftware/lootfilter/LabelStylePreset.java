@@ -31,6 +31,8 @@ public class LabelStylePreset implements StyleSource
 	private boolean lootBeam = false;
 	// Right-click menu look for every SHOW rule using this style. Null leaves it up to each rule.
 	private MenuEntryLook menuLook = null;
+	// File name of the sound to play when an item drops, see SoundLibrary. Null for none.
+	private String dropSound = null;
 
 	public static LabelStylePreset createDefault()
 	{

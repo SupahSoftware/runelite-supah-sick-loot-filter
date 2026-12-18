@@ -4,6 +4,7 @@ import com.google.inject.Provides;
 import java.awt.Color;
 import java.awt.Graphics2D;
 import java.awt.image.BufferedImage;
+import java.io.IOException;
 import javax.inject.Inject;
 import javax.swing.SwingUtilities;
 import net.runelite.api.GameState;
@@ -11,6 +12,8 @@ import net.runelite.api.MenuEntry;
 import net.runelite.api.events.FocusChanged;
 import net.runelite.api.events.GameStateChanged;
 import net.runelite.api.events.GameTick;
+import net.runelite.api.events.ItemQuantityChanged;
+import net.runelite.api.events.ItemSpawned;
 import net.runelite.api.events.MenuEntryAdded;
 import net.runelite.client.callback.ClientThread;
 import net.runelite.client.config.ConfigManager;
@@ -30,6 +33,8 @@ import net.runelite.client.util.Text;
 
 @PluginDescriptor(
 	name = "Supah Sick Loot Filter",
+	// Our Plugin Hub name. RuneLite names the folder for our drop sounds after it.
+	internalName = "supah-sick-loot-filter",
 	description = "Filter and restyle ground item labels with priority rules",
 	tags = {"ground", "items", "loot", "filter", "highlight", "hide", "value"}
 )
@@ -74,15 +79,22 @@ public class SupahSickLootFilterPlugin extends Plugin
 	@Inject
 	private LootBeams lootBeams;
 
+	@Inject
+	private DropSounds dropSounds;
+
+	@Inject
+	private SoundLibrary soundLibrary;
+
 	private NavigationButton navButton;
 	private SupahSickLootFilterPanel panel;
 	private EditModeInput editModeInput;
 
 	@Override
-	protected void startUp()
+	protected void startUp() throws IOException
 	{
+		soundLibrary.setFolder(getPluginDirectory());
 		filterRuleService.load();
-		panel = new SupahSickLootFilterPanel(filterRuleService, colorPickerManager,
+		panel = new SupahSickLootFilterPanel(filterRuleService, colorPickerManager, soundLibrary,
 			() -> LabelPadding.of(config.labelPaddingHorizontal(), config.labelPaddingVertical()));
 		navButton = NavigationButton.builder()
 			.tooltip("Supah Sick Loot Filter")
@@ -108,6 +120,7 @@ public class SupahSickLootFilterPlugin extends Plugin
 		overlayManager.remove(menuEntryOverlay);
 		editModeInput.unregister();
 		clientThread.invokeLater(lootBeams::clear);
+		clientThread.invokeLater(dropSounds::clear);
 	}
 
 	@Subscribe
@@ -116,15 +129,30 @@ public class SupahSickLootFilterPlugin extends Plugin
 		if (config.enabled())
 		{
 			lootBeams.update();
+			dropSounds.update();
 		}
 		else
 		{
 			lootBeams.clear();
+			dropSounds.skipNewDrops();
 		}
+	}
+
+	@Subscribe
+	public void onItemSpawned(ItemSpawned event)
+	{
+		dropSounds.itemSpawned(event.getTile(), event.getItem());
+	}
+
+	@Subscribe
+	public void onItemQuantityChanged(ItemQuantityChanged event)
+	{
+		dropSounds.quantityChanged(event.getTile(), event.getItem(), event.getOldQuantity(), event.getNewQuantity());
 	}
 
 	/**
 	 * Beams belong to the loaded scene, so drop them whenever it goes away (loading, hopping, logout).
+	 * Drops already heard are remembered while loading, since the same items come right back.
 	 */
 	@Subscribe
 	public void onGameStateChanged(GameStateChanged event)
@@ -132,6 +160,10 @@ public class SupahSickLootFilterPlugin extends Plugin
 		if (event.getGameState() != GameState.LOGGED_IN)
 		{
 			lootBeams.clear();
+		}
+		if (event.getGameState() == GameState.HOPPING || event.getGameState() == GameState.LOGIN_SCREEN)
+		{
+			dropSounds.clear();
 		}
 	}
 

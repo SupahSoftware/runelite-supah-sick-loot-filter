@@ -30,14 +30,15 @@ public class SupahSickLootFilterPanel extends PluginPanel
 	private final JButton stylesButton = tabButton(STYLES);
 	private final JLabel groundItemsWarning = buildGroundItemsWarning();
 
-	public SupahSickLootFilterPanel(FilterRuleService service, ColorPickerManager pickers, Supplier<LabelPadding> labelPadding)
+	public SupahSickLootFilterPanel(FilterRuleService service, ColorPickerManager pickers, SoundLibrary sounds,
+		Supplier<LabelPadding> labelPadding)
 	{
 		setLayout(new BorderLayout());
 		setBorder(new EmptyBorder(10, 5, 10, 5));
 
 		rulesTab = new RulesTab(service, pickers);
 		// Rule style pickers list the styles, so rebuild rules whenever styles change
-		stylesTab = new StylesTab(service, pickers, labelPadding, rulesTab::rebuild);
+		stylesTab = new StylesTab(service, pickers, sounds, labelPadding, rulesTab::rebuild);
 
 		JPanel tabBar = new JPanel(new GridLayout(1, 2, 4, 0));
 		tabBar.setBackground(ColorScheme.DARK_GRAY_COLOR);
