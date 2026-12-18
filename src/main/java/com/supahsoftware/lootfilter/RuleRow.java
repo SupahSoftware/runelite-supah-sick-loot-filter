@@ -52,6 +52,7 @@ class RuleRow extends PanelUi.FillWidthPanel
 	private final JPanel optionsPanel;
 	private JPanel styleRow;
 	private JPanel lootBeamRow;
+	private JPanel menuLookRow;
 	private final JComboBox<MenuEntryLook> menuLookPicker = new JComboBox<>();
 	private final JPanel customStyleEditor;
 
@@ -80,15 +81,18 @@ class RuleRow extends PanelUi.FillWidthPanel
 
 	/**
 	 * Style controls only apply to SHOW rules, and the custom ones only when no preset is picked.
+	 * The loot beam and menu look are hidden too when the preset already sets them.
 	 */
 	private void refreshStyleControls()
 	{
 		boolean show = rule.getAction() == ItemFilterRule.Action.SHOW;
-		boolean custom = service.findStyle(rule.getStyleId()) == null;
+		LabelStylePreset preset = service.findStyle(rule.getStyleId());
+		boolean custom = preset == null;
 		colorButton.setVisible(show && custom);
 		customStyleEditor.setVisible(show && custom);
 		styleRow.setVisible(show);
-		lootBeamRow.setVisible(show);
+		lootBeamRow.setVisible(show && (custom || !preset.isLootBeam()));
+		menuLookRow.setVisible(!show || custom || !preset.setsMenuLook());
 		refreshMenuLookPicker();
 		revalidate();
 	}
@@ -229,27 +233,16 @@ class RuleRow extends PanelUi.FillWidthPanel
 		panel.add(lootBeamRow);
 
 		panel.add(customStyleEditor);
-		addMenuLookControls(panel);
+		menuLookRow = PanelUi.menuLookRow(menuLookPicker,
+			"How matching items look in the right-click menu. Default leaves them as the game draws them.");
+		menuLookPicker.addActionListener(e -> save(r -> r.pickMenuLook((MenuEntryLook) menuLookPicker.getSelectedItem())));
+		panel.add(menuLookRow);
 
 		if (!rule.isDefaultRule())
 		{
 			panel.add(buildDeleteRow());
 		}
 		return panel;
-	}
-
-	/**
-	 * The label gets its own line: next to the dropdown it wouldn't fit the sidebar.
-	 */
-	private void addMenuLookControls(JPanel panel)
-	{
-		panel.add(PanelUi.optionRow("Right click menu entry"));
-		menuLookPicker.setToolTipText("How matching items look in the right-click menu. Default leaves them as the game draws them.");
-		menuLookPicker.setAlignmentX(Component.LEFT_ALIGNMENT);
-		menuLookPicker.setPreferredSize(new Dimension(110, 22));
-		menuLookPicker.setMaximumSize(new Dimension(Integer.MAX_VALUE, 22));
-		menuLookPicker.addActionListener(e -> save(r -> r.pickMenuLook((MenuEntryLook) menuLookPicker.getSelectedItem())));
-		panel.add(menuLookPicker);
 	}
 
 	private JPanel buildQuantityRow()

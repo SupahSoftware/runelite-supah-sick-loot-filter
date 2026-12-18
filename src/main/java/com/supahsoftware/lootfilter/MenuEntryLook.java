@@ -39,6 +39,15 @@ public enum MenuEntryLook
 	}
 
 	/**
+	 * The look a rule ends up with: its style's if that sets one, otherwise its own.
+	 */
+	static MenuEntryLook lookFor(ItemFilterRule rule, List<LabelStylePreset> presets)
+	{
+		LabelStylePreset preset = LabelStyle.presetFor(rule, presets);
+		return preset != null && preset.setsMenuLook() ? preset.getMenuLook() : rule.menuLook();
+	}
+
+	/**
 	 * The style for a matched item's menu entry, or null to leave the entry alone.
 	 */
 	static LabelStyle styleFor(ItemFilterRule rule, List<LabelStylePreset> presets)
@@ -49,7 +58,7 @@ public enum MenuEntryLook
 		}
 
 		LabelStyle label = LabelStyle.forRule(rule, presets);
-		switch (rule.menuLook())
+		switch (lookFor(rule, presets))
 		{
 			case GRAY:
 				return new LabelStyle(GRAY_COLOR, null, null, null);

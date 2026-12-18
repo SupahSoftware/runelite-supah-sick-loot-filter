@@ -35,6 +35,10 @@ Open a rule's **▾** for more:
 
 The **Styles** tab holds shared looks (say, "Ultra rare"). Change a style and every rule using it updates.
 
+A style can also set the **loot beam** and **right click menu entry**. Rules using it then follow the
+style and no longer show that option. Leave the beam off, or the menu entry on `Set per rule`, to let
+each rule choose.
+
 ## Sharing
 
 **Export** copies your rules and styles to the clipboard as JSON. **Import** reads one from the

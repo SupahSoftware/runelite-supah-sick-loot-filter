@@ -1,5 +1,7 @@
 package com.supahsoftware.lootfilter;
 
+import java.util.List;
+
 /**
  * What a ground item gets once its rule and takeability are known. Shared by the label
  * overlay and the loot beams so they always agree.
@@ -19,8 +21,16 @@ public final class ItemVisibility
 		return !takeable || (rule != null && rule.getAction() == ItemFilterRule.Action.HIDE);
 	}
 
-	public static boolean hasLootBeam(ItemFilterRule rule, boolean takeable)
+	/**
+	 * A visible item gets a beam when its rule or the style that rule uses asks for one.
+	 */
+	public static boolean hasLootBeam(ItemFilterRule rule, List<LabelStylePreset> presets, boolean takeable)
 	{
-		return rule != null && rule.isLootBeam() && !isHidden(rule, takeable);
+		if (rule == null || isHidden(rule, takeable))
+		{
+			return false;
+		}
+		LabelStylePreset preset = LabelStyle.presetFor(rule, presets);
+		return rule.isLootBeam() || (preset != null && preset.isLootBeam());
 	}
 }

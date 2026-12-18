@@ -83,8 +83,16 @@ public class LabelStyle
 			return DEFAULT;
 		}
 
-		LabelStylePreset preset = findPreset(presets, rule.getStyleId());
+		LabelStylePreset preset = presetFor(rule, presets);
 		return of(preset != null ? preset : rule);
+	}
+
+	/**
+	 * The preset a rule takes its look from, or null if it uses its own. HIDE rules never use one.
+	 */
+	public static LabelStylePreset presetFor(ItemFilterRule rule, List<LabelStylePreset> presets)
+	{
+		return rule.getAction() == ItemFilterRule.Action.SHOW ? findPreset(presets, rule.getStyleId()) : null;
 	}
 
 	public static LabelStylePreset findPreset(List<LabelStylePreset> presets, String id)

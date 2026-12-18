@@ -3,10 +3,14 @@ package com.supahsoftware.lootfilter;
 import static org.junit.Assert.assertFalse;
 import static org.junit.Assert.assertTrue;
 
+import java.util.Collections;
+import java.util.List;
 import org.junit.Test;
 
 public class ItemVisibilityTest
 {
+	private static final List<LabelStylePreset> NO_PRESETS = Collections.emptyList();
+
 	private static ItemFilterRule rule(ItemFilterRule.Action action, boolean beam)
 	{
 		ItemFilterRule rule = new ItemFilterRule();
@@ -28,16 +32,44 @@ public class ItemVisibilityTest
 	@Test
 	public void beamsOnlyForVisibleItemsWhoseRuleAsksForOne()
 	{
-		assertTrue(ItemVisibility.hasLootBeam(rule(ItemFilterRule.Action.SHOW, true), true));
-		assertFalse(ItemVisibility.hasLootBeam(rule(ItemFilterRule.Action.SHOW, false), true));
-		assertFalse(ItemVisibility.hasLootBeam(rule(ItemFilterRule.Action.HIDE, true), true));
-		assertFalse(ItemVisibility.hasLootBeam(rule(ItemFilterRule.Action.SHOW, true), false));
-		assertFalse(ItemVisibility.hasLootBeam(null, true));
+		assertTrue(ItemVisibility.hasLootBeam(rule(ItemFilterRule.Action.SHOW, true), NO_PRESETS, true));
+		assertFalse(ItemVisibility.hasLootBeam(rule(ItemFilterRule.Action.SHOW, false), NO_PRESETS, true));
+		assertFalse(ItemVisibility.hasLootBeam(rule(ItemFilterRule.Action.HIDE, true), NO_PRESETS, true));
+		assertFalse(ItemVisibility.hasLootBeam(rule(ItemFilterRule.Action.SHOW, true), NO_PRESETS, false));
+		assertFalse(ItemVisibility.hasLootBeam(null, NO_PRESETS, true));
 	}
 
 	@Test
-	public void rulesStartWithoutABeam()
+	public void aStylesBeamAppliesToVisibleItemsOfRulesUsingIt()
+	{
+		LabelStylePreset preset = new LabelStylePreset();
+		preset.setLootBeam(true);
+		List<LabelStylePreset> presets = Collections.singletonList(preset);
+
+		ItemFilterRule show = rule(ItemFilterRule.Action.SHOW, false);
+		assertFalse(ItemVisibility.hasLootBeam(show, presets, true));
+		show.setStyleId(preset.getId());
+		assertTrue(ItemVisibility.hasLootBeam(show, presets, true));
+		assertFalse(ItemVisibility.hasLootBeam(show, presets, false));
+
+		ItemFilterRule hide = rule(ItemFilterRule.Action.HIDE, false);
+		hide.setStyleId(preset.getId());
+		assertFalse(ItemVisibility.hasLootBeam(hide, presets, true));
+	}
+
+	@Test
+	public void aStyleWithoutABeamLeavesItToTheRule()
+	{
+		LabelStylePreset preset = new LabelStylePreset();
+		ItemFilterRule rule = rule(ItemFilterRule.Action.SHOW, true);
+		rule.setStyleId(preset.getId());
+		assertTrue(ItemVisibility.hasLootBeam(rule, Collections.singletonList(preset), true));
+	}
+
+	@Test
+	public void rulesAndStylesStartWithoutABeam()
 	{
 		assertFalse(new ItemFilterRule().isLootBeam());
+		assertFalse(new LabelStylePreset().isLootBeam());
 	}
 }

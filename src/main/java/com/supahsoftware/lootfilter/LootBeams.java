@@ -115,7 +115,7 @@ class LootBeams
 				continue;
 			}
 			ItemFilterRule rule = filterRuleService.findMatchingRule(item);
-			if (ItemVisibility.hasLootBeam(rule, group.isTakeable()))
+			if (ItemVisibility.hasLootBeam(rule, filterRuleService.getStyles(), group.isTakeable()))
 			{
 				best = RuleOrder.higherPriority(rules, best, rule);
 			}

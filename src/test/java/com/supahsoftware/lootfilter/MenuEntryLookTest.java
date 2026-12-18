@@ -111,6 +111,47 @@ public class MenuEntryLookTest
 	}
 
 	@Test
+	public void aStylesLookWinsOverTheRulesForShowRulesOnly()
+	{
+		LabelStylePreset preset = new LabelStylePreset();
+		preset.setMenuLook(MenuEntryLook.FULL);
+		ItemFilterRule rule = new ItemFilterRule();
+		rule.setStyleId(preset.getId());
+		rule.pickMenuLook(MenuEntryLook.DEFAULT);
+		assertEquals(MenuEntryLook.FULL, MenuEntryLook.lookFor(rule, Arrays.asList(preset)));
+		assertEquals(LabelStyle.of(preset), MenuEntryLook.styleFor(rule, Arrays.asList(preset)));
+
+		rule.setAction(ItemFilterRule.Action.HIDE);
+		assertEquals(MenuEntryLook.GRAY, MenuEntryLook.lookFor(rule, Arrays.asList(preset)));
+	}
+
+	@Test
+	public void aStyleCanLeaveTheEntryAlone()
+	{
+		LabelStylePreset preset = new LabelStylePreset();
+		preset.setMenuLook(MenuEntryLook.DEFAULT);
+		ItemFilterRule rule = new ItemFilterRule();
+		rule.setStyleId(preset.getId());
+		assertTrue(preset.setsMenuLook());
+		assertNull(MenuEntryLook.styleFor(rule, Arrays.asList(preset)));
+	}
+
+	@Test
+	public void stylesThatSetNoLookLeaveItToTheRule()
+	{
+		for (String json : Arrays.asList("{\"id\":\"a\"}", "{\"id\":\"a\",\"menuLook\":\"SPARKLES\"}",
+			"{\"id\":\"a\",\"menuLook\":\"GRAY\"}"))
+		{
+			LabelStylePreset preset = gson.fromJson(json, LabelStylePreset.class);
+			ItemFilterRule rule = new ItemFilterRule();
+			rule.setStyleId("a");
+			rule.pickMenuLook(MenuEntryLook.FULL);
+			assertFalse(preset.setsMenuLook());
+			assertEquals(MenuEntryLook.FULL, MenuEntryLook.lookFor(rule, Arrays.asList(preset)));
+		}
+	}
+
+	@Test
 	public void noRuleLeavesTheEntryAlone()
 	{
 		assertNull(styleFor(null));

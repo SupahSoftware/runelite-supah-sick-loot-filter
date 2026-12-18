@@ -27,6 +27,10 @@ public class LabelStylePreset implements StyleSource
 	private int backgroundArgb = 0x96000000;
 	// Animated effect on the label box, see LabelEffect.
 	private LabelEffect effect = LabelEffect.NONE;
+	// Draw a loot beam for every rule using this style. Off leaves it up to each rule.
+	private boolean lootBeam = false;
+	// Right-click menu look for every SHOW rule using this style. Null leaves it up to each rule.
+	private MenuEntryLook menuLook = null;
 
 	public static LabelStylePreset createDefault()
 	{
@@ -37,6 +41,12 @@ public class LabelStylePreset implements StyleSource
 		style.setBorder(true);
 		style.setBorderRgb(0xFFFFFF);
 		return style;
+	}
+
+	/** Whether this style decides the menu look, rather than leaving it to the rules using it. */
+	public boolean setsMenuLook()
+	{
+		return MenuEntryLook.optionsFor(ItemFilterRule.Action.SHOW).contains(menuLook);
 	}
 
 	public boolean isDefaultStyle()

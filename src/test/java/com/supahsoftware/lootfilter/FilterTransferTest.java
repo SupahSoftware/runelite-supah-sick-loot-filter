@@ -44,6 +44,8 @@ public class FilterTransferTest
 		LabelStylePreset rare = new LabelStylePreset();
 		rare.setName("Ultra rare");
 		rare.setGradient(true);
+		rare.setLootBeam(true);
+		rare.setMenuLook(MenuEntryLook.FULL);
 		ItemFilterRule whip = rule("Abyssal whip");
 		whip.setStyleId(rare.getId());
 		List<ItemFilterRule> rules = Arrays.asList(whip, rule("Coins"), DefaultEntries.createDefaultRule());

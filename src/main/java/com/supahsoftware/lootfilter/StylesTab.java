@@ -13,6 +13,8 @@ import java.util.function.Supplier;
 import javax.swing.Box;
 import javax.swing.BoxLayout;
 import javax.swing.JButton;
+import javax.swing.JCheckBox;
+import javax.swing.JComboBox;
 import javax.swing.JComponent;
 import javax.swing.JOptionPane;
 import javax.swing.JPanel;
@@ -28,10 +30,13 @@ import net.runelite.client.ui.components.colorpicker.ColorPickerManager;
  */
 class StylesTab extends JPanel
 {
+	/** The menu look option for styles that leave it to each rule. */
+	private static final String SET_PER_RULE = "Set per rule";
+
 	private final FilterRuleService service;
 	private final ColorPickerManager pickers;
 	private final Supplier<LabelPadding> padding;
-	/** Rule rows list the styles in their pickers, so they rebuild when styles change. */
+	/** Rule rows list the styles and hide what their style sets, so they rebuild when styles change. */
 	private final Runnable onStylesChanged;
 	private final JPanel listPanel = new JPanel();
 
@@ -169,7 +174,41 @@ class StylesTab extends JPanel
 			preview.repaint();
 			service.save();
 		}));
+		card.add(buildLootBeamRow(style));
+		card.add(buildMenuLookRow(style));
 		return card;
+	}
+
+	private JPanel buildLootBeamRow(LabelStylePreset style)
+	{
+		JPanel row = PanelUi.optionRow("Loot beam");
+		JCheckBox lootBeam = PanelUi.checkBox(style.isLootBeam(),
+			"Draw a loot beam in the text color for every rule using this style. Off lets each rule decide.");
+		lootBeam.addActionListener(e ->
+		{
+			style.setLootBeam(lootBeam.isSelected());
+			service.save();
+			onStylesChanged.run();
+		});
+		row.add(lootBeam);
+		return row;
+	}
+
+	private JPanel buildMenuLookRow(LabelStylePreset style)
+	{
+		JComboBox<Object> picker = new JComboBox<>();
+		picker.addItem(SET_PER_RULE);
+		MenuEntryLook.optionsFor(ItemFilterRule.Action.SHOW).forEach(picker::addItem);
+		picker.setSelectedItem(style.setsMenuLook() ? style.getMenuLook() : SET_PER_RULE);
+		picker.addActionListener(e ->
+		{
+			Object selected = picker.getSelectedItem();
+			style.setMenuLook(selected instanceof MenuEntryLook ? (MenuEntryLook) selected : null);
+			service.save();
+			onStylesChanged.run();
+		});
+		return PanelUi.menuLookRow(picker, "How items look in the right-click menu for every rule using this style. "
+			+ "Default leaves them as the game draws them.");
 	}
 
 	/**

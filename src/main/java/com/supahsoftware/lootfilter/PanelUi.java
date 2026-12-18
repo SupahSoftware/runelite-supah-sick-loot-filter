@@ -260,6 +260,25 @@ final class PanelUi
 	}
 
 	/**
+	 * The right-click menu look dropdown under its label, which gets its own line: next to the
+	 * dropdown it wouldn't fit the sidebar.
+	 */
+	static JPanel menuLookRow(JComboBox<?> picker, String tooltip)
+	{
+		JPanel panel = new JPanel();
+		panel.setLayout(new BoxLayout(panel, BoxLayout.Y_AXIS));
+		panel.setOpaque(false);
+		panel.setAlignmentX(Component.LEFT_ALIGNMENT);
+		panel.add(optionRow("Right click menu entry"));
+		picker.setToolTipText(tooltip);
+		picker.setAlignmentX(Component.LEFT_ALIGNMENT);
+		picker.setPreferredSize(new Dimension(110, 22));
+		picker.setMaximumSize(new Dimension(Integer.MAX_VALUE, 22));
+		panel.add(picker);
+		return panel;
+	}
+
+	/**
 	 * Editor for gradient, border and background (and optionally the text color) of any style source.
 	 */
 	static JPanel styleEditor(StyleSource source, boolean includeTextColor, ColorPickerManager pickers, Runnable onChange)
