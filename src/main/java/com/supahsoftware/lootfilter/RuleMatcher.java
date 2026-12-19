@@ -54,20 +54,13 @@ public final class RuleMatcher
 	}
 
 	/**
-	 * A pattern containing * or ? must match the whole name (glob style).
-	 * A plain pattern matches any name that contains it. Both ignore case.
+	 * A pattern must match the whole name, ignoring case and spaces around it. * stands for any
+	 * text (or none) and ? for any one character, so "ashes" only matches Ashes while "*ashes"
+	 * also matches Malicious ashes.
 	 */
 	public static boolean nameMatches(String itemName, String pattern)
 	{
-		String name = itemName.toLowerCase();
-		String pat = pattern.toLowerCase();
-
-		if (pat.indexOf('*') < 0 && pat.indexOf('?') < 0)
-		{
-			return name.contains(pat);
-		}
-
-		return globMatches(name, pat);
+		return globMatches(itemName.toLowerCase(), pattern.trim().toLowerCase());
 	}
 
 	private static boolean globMatches(String text, String pattern)

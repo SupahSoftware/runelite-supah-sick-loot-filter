@@ -13,8 +13,9 @@ A RuneLite plugin that filters and restyles ground item labels with your own rul
 Open the sidebar panel (gold bag icon) and press **+** to add a rule. Rules are checked top to bottom,
 and the first match decides an item's look. Drag **≡** to reorder.
 
-- **Item name** rules match by name. Plain text matches anywhere, ignoring case (`rune` matches *Adamant
-  rune*). With `*` or `?` the pattern must match the whole name (`rune *` matches *Rune platebody*).
+- **Item name** rules match the exact name, ignoring case (`ashes` matches *Ashes* but not *Malicious
+  ashes*). Use `*` for any text and `?` for any one character: `*ashes` matches both, and `rune *` matches
+  *Rune platebody*.
 - **GE value** rules match the whole stack's value, e.g. `>= 1000000`. They always sit below the item
   name rules, so they only catch items no name rule matched.
 - `SHOW` / `HIDE` draws or hides the label. Hidden items stay in the right-click menu.

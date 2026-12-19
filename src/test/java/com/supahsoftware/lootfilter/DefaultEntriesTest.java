@@ -87,7 +87,7 @@ public class DefaultEntriesTest
 		ItemFilterRule million = geValueRule(1_000_000);
 		ItemFilterRule thousand = geValueRule(1_000);
 		ItemFilterRule whip = new ItemFilterRule();
-		whip.setItemName("whip");
+		whip.setItemName("abyssal whip");
 		ItemFilterRule bones = new ItemFilterRule();
 		bones.setItemName("bones");
 		ItemFilterRule defaultRule = DefaultEntries.createDefaultRule();
@@ -126,7 +126,7 @@ public class DefaultEntriesTest
 		List<LabelStylePreset> styles = new ArrayList<>();
 		DefaultEntries.ensure(rules, styles);
 		ItemFilterRule rune = new ItemFilterRule();
-		rune.setItemName("rune");
+		rune.setItemName("rune bar");
 		rules.add(0, rune);
 
 		GroundItem bones = new GroundItem("Bones", 1, 0);

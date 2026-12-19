@@ -1,11 +1,10 @@
 # Next steps
 
-**Status:** v1.3.0 is live on the Plugin Hub (merged 2026-12-17). v1.4.0 adds WAV drop sounds, style-wide loot
-beam and menu looks, and keeps GE value rules below item name rules. Its update PR is open:
-https://github.com/runelite/plugin-hub/pull/22649
+**Status:** v1.4.0 is live on the Plugin Hub (merged 2026-12-18). On `master`, not released yet: item name rules
+match the exact name unless they use `*` or `?` (plain text used to match anywhere in the name).
 
 ## Up next
-- [ ] Watch the v1.4.0 update PR on runelite/plugin-hub: CI and reviewer comments. Fixes: push here, then bump `commit=` on the same PR
+- [ ] Release the exact name matching, and say in the PR that old plain text rules may need a `*`
 - [ ] Check drop sounds on real drops: a fresh drop, onto an existing coin pile, walking away and back
 - [ ] Releases: bump `version` in `build.gradle` and `runelite-plugin.properties`, then a new plugin-hub PR that only bumps `commit=` (fork checkout: `~/Repositories/plugin-hub`)
 - [ ] Maybe: tune effect speeds and sizes after more play (all in `EffectMath.java`)

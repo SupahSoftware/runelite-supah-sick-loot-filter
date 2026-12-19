@@ -36,11 +36,14 @@ public class RuleMatcherTest
 	}
 
 	@Test
-	public void plainPatternMatchesSubstringIgnoringCase()
+	public void plainPatternMatchesOnlyTheExactNameIgnoringCase()
 	{
-		assertTrue(RuleMatcher.nameMatches("Rune platebody", "rune"));
-		assertTrue(RuleMatcher.nameMatches("Adamant rune", "RUNE"));
-		assertFalse(RuleMatcher.nameMatches("Mithril bar", "rune"));
+		assertTrue(RuleMatcher.nameMatches("Ashes", "Ashes"));
+		assertTrue(RuleMatcher.nameMatches("Ashes", "aSHES"));
+		assertTrue(RuleMatcher.nameMatches("Ashes", " ashes "));
+		assertFalse(RuleMatcher.nameMatches("Malicious ashes", "Ashes"));
+		assertFalse(RuleMatcher.nameMatches("Ashes", "Ash"));
+		assertTrue(RuleMatcher.nameMatches("Malicious ashes", "*ashes"));
 	}
 
 	@Test
@@ -80,6 +83,8 @@ public class RuleMatcherTest
 	@Test
 	public void emptyNameRuleNeverMatches()
 	{
+		assertNull(RuleMatcher.findMatchingRule(
+			Collections.singletonList(rule("  ", ItemFilterRule.Comparator.GREATER_THAN, 1)), item("Coins", 5)));
 		assertNull(RuleMatcher.findMatchingRule(
 			Collections.singletonList(rule("", ItemFilterRule.Comparator.GREATER_THAN, 1)), item("Coins", 5)));
 	}
@@ -144,7 +149,7 @@ public class RuleMatcherTest
 	public void oldCombatLevelSettingsAreIgnored()
 	{
 		ItemFilterRule old = new com.google.gson.Gson().fromJson(
-			"{\"itemName\":\"mithril\",\"levelComparator\":\"LESS_THAN\",\"combatLevel\":40}", ItemFilterRule.class);
+			"{\"itemName\":\"mithril bar\",\"levelComparator\":\"LESS_THAN\",\"combatLevel\":40}", ItemFilterRule.class);
 		assertTrue(RuleMatcher.matches(old, item("Mithril bar", 1)));
 	}
 

@@ -174,7 +174,7 @@ class RuleRow extends PanelUi.FillWidthPanel
 	private void addItemNameControls(JPanel row)
 	{
 		primaryField = PanelUi.fillWidth(PanelUi.textField("Item name", rule.getItemName(),
-			"Matches anywhere in the name. Use * and ? to match the whole name, e.g. \"rune *\"",
+			"Matches the exact name. Use * for any text and ? for any one character, e.g. \"rune *\" or \"*ashes\"",
 			text -> save(r -> r.setItemName(text))));
 		row.add(primaryField);
 		row.add(PanelUi.hgap());
